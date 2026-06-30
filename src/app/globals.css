@@ -76,6 +76,11 @@
   50% { opacity: 0.6; }
 }
 
+@keyframes partners-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-33.333%); }
+}
+
 /* ==========================================
    GLOBAL BASE STYLES
    ========================================== */
@@ -95,6 +100,293 @@ body {
   font-family: var(--font-sans);
   margin: 0;
   padding: 0;
+}
+
+/* ==========================================
+   ADMIN TEMPLATE COMPONENTS
+   ========================================== */
+@layer components {
+  .public-field {
+    @apply w-full rounded-lg border px-3 py-2.5 text-sm shadow-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-4;
+    background-color: color-mix(in srgb, var(--pub-surface, #ffffff) 88%, white);
+    border-color: color-mix(in srgb, var(--pub-primary, #0f766e) 18%, transparent);
+    color: var(--pub-text, #111827);
+    --tw-ring-color: color-mix(in srgb, var(--pub-primary, #0f766e) 20%, transparent);
+  }
+
+  .public-field:focus {
+    border-color: var(--pub-primary, #0f766e);
+  }
+
+  .partners-marquee {
+    animation: partners-marquee 26s linear infinite;
+  }
+
+  .partners-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  .admin-shell {
+    @apply min-h-screen antialiased;
+    background-color: var(--admin-bg, #f6f8fb);
+    color: var(--admin-text, #111827);
+    background-image:
+      linear-gradient(135deg, color-mix(in srgb, var(--admin-primary, #0f766e) 10%, transparent) 0%, transparent 34%),
+      linear-gradient(180deg, color-mix(in srgb, var(--admin-bg, #f6f8fb) 94%, white) 0%, var(--admin-bg, #f6f8fb) 100%);
+  }
+
+  .admin-main {
+    @apply min-h-screen px-4 pb-5 pt-24 sm:px-6 lg:pb-8 lg:pr-8;
+    transition: padding-left 0.2s ease;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-main {
+      padding-left: 284px;
+    }
+
+    [data-admin-nav='collapsed'] .admin-main {
+      padding-left: 108px;
+    }
+  }
+
+  .admin-sidebar {
+    @apply fixed inset-y-0 left-0 z-50 hidden flex-col overflow-hidden border-r shadow-sm backdrop-blur lg:flex;
+    background-color: color-mix(in srgb, var(--admin-surface, #ffffff) 94%, white);
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 14%, #e2e8f0);
+    color: var(--admin-text, #111827);
+    transition: width 0.2s ease;
+  }
+
+  .admin-navbar {
+    @apply fixed left-0 right-0 top-0 z-40 flex h-16 items-center justify-between gap-4 border-b px-4 shadow-sm backdrop-blur sm:px-6 lg:right-0;
+    background-color: color-mix(in srgb, var(--admin-surface, #ffffff) 92%, white);
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 14%, #e2e8f0);
+    color: var(--admin-text, #111827);
+    transition: left 0.2s ease;
+  }
+
+  @media (min-width: 1024px) {
+    .admin-navbar {
+      left: 260px;
+    }
+
+    [data-admin-nav='collapsed'] .admin-navbar {
+      left: 84px;
+    }
+  }
+
+  .admin-navbar-icon {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition hover:bg-black/5;
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 18%, #e2e8f0);
+    color: var(--admin-primary, #0f766e);
+    background-color: color-mix(in srgb, var(--admin-surface, #ffffff) 94%, white);
+  }
+
+  .admin-navbar-action {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-lg border px-3 text-sm font-bold transition hover:bg-black/5;
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 18%, #e2e8f0);
+    color: color-mix(in srgb, var(--admin-text, #111827) 74%, var(--admin-primary, #0f766e));
+    background-color: color-mix(in srgb, var(--admin-surface, #ffffff) 94%, white);
+  }
+
+  .admin-content {
+    @apply mx-auto w-full max-w-[1500px];
+  }
+
+  .admin-page {
+    @apply space-y-6 animate-fade-in;
+  }
+
+  .admin-page-header {
+    @apply flex flex-col gap-4 rounded-lg p-4 shadow-sm backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:p-5;
+    background-color: color-mix(in srgb, var(--admin-surface, #ffffff) 88%, white);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 14%, transparent);
+  }
+
+  .admin-kicker {
+    @apply text-[11px] font-bold uppercase tracking-[0.18em];
+    color: color-mix(in srgb, var(--admin-primary, #0f766e) 76%, #64748b);
+  }
+
+  .admin-title {
+    @apply text-2xl font-black tracking-tight sm:text-3xl;
+    color: var(--admin-text, #111827);
+  }
+
+  .admin-subtitle {
+    @apply mt-1 max-w-3xl text-sm leading-6;
+    color: color-mix(in srgb, var(--admin-text, #111827) 62%, #64748b);
+  }
+
+  .admin-icon-box {
+    @apply flex h-11 w-11 shrink-0 items-center justify-center rounded-lg shadow-sm;
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 10%, white);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 22%, transparent);
+    color: var(--admin-primary, #0f766e);
+  }
+
+  .admin-card {
+    @apply rounded-lg shadow-sm;
+    background-color: var(--admin-surface, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 12%, #e2e8f0);
+  }
+
+  .admin-card-soft {
+    @apply rounded-lg shadow-sm backdrop-blur;
+    background-color: color-mix(in srgb, var(--admin-surface, #ffffff) 86%, white);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 12%, transparent);
+  }
+
+  .admin-section-head {
+    @apply flex items-center justify-between gap-3 px-5 py-4;
+    border-bottom: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 10%, #e2e8f0);
+  }
+
+  .admin-button-primary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold text-white shadow-sm transition disabled:cursor-not-allowed disabled:opacity-60;
+    background-color: var(--admin-primary, #0f766e);
+  }
+
+  .admin-button-primary:hover {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 86%, black);
+  }
+
+  .admin-button-secondary {
+    @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-bold shadow-sm transition;
+    background-color: var(--admin-surface, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 16%, #e2e8f0);
+    color: color-mix(in srgb, var(--admin-text, #111827) 82%, var(--admin-primary, #0f766e));
+  }
+
+  .admin-button-secondary:hover {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 6%, var(--admin-surface, #ffffff));
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 30%, #e2e8f0);
+  }
+
+  .admin-button-danger {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-bold text-rose-700 shadow-sm transition hover:bg-rose-100;
+  }
+
+  .admin-field {
+    @apply w-full rounded-lg px-3 py-2.5 text-sm shadow-sm transition placeholder:text-slate-400 focus:outline-none focus:ring-4;
+    background-color: var(--admin-surface, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 16%, #e2e8f0);
+    color: var(--admin-text, #111827);
+    --tw-ring-color: color-mix(in srgb, var(--admin-primary, #0f766e) 18%, transparent);
+  }
+
+  .admin-field:focus {
+    border-color: var(--admin-primary, #0f766e);
+  }
+
+  .admin-label {
+    @apply text-xs font-bold uppercase tracking-[0.12em];
+    color: color-mix(in srgb, var(--admin-text, #111827) 72%, #64748b);
+  }
+
+  .admin-table-wrap {
+    @apply overflow-hidden rounded-lg shadow-sm;
+    background-color: var(--admin-surface, #ffffff);
+    border: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 12%, #e2e8f0);
+  }
+
+  .admin-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .admin-table thead tr {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 6%, var(--admin-surface, #ffffff));
+    border-bottom: 1px solid color-mix(in srgb, var(--admin-primary, #0f766e) 12%, #e2e8f0);
+  }
+
+  .admin-table th {
+    @apply px-5 py-3 text-[11px] font-black uppercase tracking-[0.16em];
+    color: color-mix(in srgb, var(--admin-text, #111827) 62%, #64748b);
+  }
+
+  .admin-table td {
+    @apply px-5 py-4 align-middle;
+  }
+
+  .admin-table tbody {
+    @apply divide-y;
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 8%, #f1f5f9);
+  }
+
+  .admin-table tbody tr {
+    @apply transition;
+  }
+
+  .admin-table tbody tr:hover {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 4%, var(--admin-surface, #ffffff));
+  }
+
+  .admin-badge {
+    @apply inline-flex items-center rounded-md border px-2 py-1 text-[10px] font-black uppercase tracking-[0.14em];
+  }
+
+  .admin-empty {
+    @apply flex min-h-56 flex-col items-center justify-center gap-3 p-10 text-center;
+    color: color-mix(in srgb, var(--admin-text, #111827) 58%, #64748b);
+  }
+
+  /* Theme bridge for older admin screens that still use direct Tailwind color utilities. */
+  .admin-shell :where([class*="bg-indigo-"], [class*="bg-blue-"], [class*="bg-sky-"], [class*="bg-violet-"]) {
+    background-color: var(--admin-primary, #0f766e) !important;
+  }
+
+  .admin-shell :where([class*="hover:bg-indigo-"], [class*="hover:bg-blue-"], [class*="hover:bg-sky-"], [class*="hover:bg-violet-"]):hover {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 86%, black) !important;
+  }
+
+  .admin-shell :where([class*="text-indigo-"], [class*="text-blue-"], [class*="text-sky-"], [class*="text-violet-"]) {
+    color: var(--admin-primary, #0f766e) !important;
+  }
+
+  .admin-shell :where([class*="border-indigo-"], [class*="border-blue-"], [class*="border-sky-"], [class*="border-violet-"]) {
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 28%, #e2e8f0) !important;
+  }
+
+  .admin-shell :where([class*="focus:border-indigo-"], [class*="focus:border-blue-"], [class*="focus:border-sky-"], [class*="focus:border-violet-"]):focus {
+    border-color: var(--admin-primary, #0f766e) !important;
+  }
+
+  .admin-shell :where([class*="focus:ring-indigo-"], [class*="focus:ring-blue-"], [class*="focus:ring-sky-"], [class*="focus:ring-violet-"]):focus {
+    --tw-ring-color: color-mix(in srgb, var(--admin-primary, #0f766e) 18%, transparent) !important;
+  }
+
+  .admin-shell :where([class*="shadow-indigo-"], [class*="shadow-blue-"], [class*="shadow-sky-"], [class*="shadow-violet-"]) {
+    --tw-shadow-color: color-mix(in srgb, var(--admin-primary, #0f766e) 24%, transparent) !important;
+  }
+
+  .admin-shell :where([class*="bg-indigo-50"], [class*="bg-blue-50"], [class*="bg-sky-50"], [class*="bg-violet-50"], [class*="bg-indigo-100"], [class*="bg-blue-100"], [class*="bg-sky-100"], [class*="bg-violet-100"]) {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 10%, var(--admin-surface, #ffffff)) !important;
+  }
+
+  .admin-shell :where([class*="text-slate-900"], [class*="text-slate-950"]) {
+    color: var(--admin-text, #111827) !important;
+  }
+
+  .admin-shell :where([class*="text-slate-300"], [class*="text-slate-400"], [class*="text-slate-500"], [class*="text-slate-600"], [class*="text-slate-700"]) {
+    color: color-mix(in srgb, var(--admin-text, #111827) 62%, #64748b) !important;
+  }
+
+  .admin-shell :where([class*="bg-white"]) {
+    background-color: var(--admin-surface, #ffffff) !important;
+  }
+
+  .admin-shell :where([class*="bg-slate-50"], [class*="bg-slate-100"]) {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 5%, var(--admin-surface, #ffffff)) !important;
+  }
+
+  .admin-shell :where([class*="hover:bg-slate-50"], [class*="hover:bg-slate-100"], [class*="hover:bg-slate-200"]):hover {
+    background-color: color-mix(in srgb, var(--admin-primary, #0f766e) 9%, var(--admin-surface, #ffffff)) !important;
+  }
+
+  .admin-shell :where([class*="border-slate-200"], [class*="border-slate-100"]) {
+    border-color: color-mix(in srgb, var(--admin-primary, #0f766e) 12%, #e2e8f0) !important;
+  }
 }
 
 /* ==========================================

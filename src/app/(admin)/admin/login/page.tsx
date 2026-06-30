@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
-import { Lock, Mail, Loader2 } from 'lucide-react';
+import { Lock, Mail, Loader2, ShieldCheck } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -30,87 +30,129 @@ export default function AdminLoginPage() {
       toast.success('Successfully authenticated!');
       router.push('/admin/dashboard');
       router.refresh();
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err.message || 'Login failed. Please check your credentials.');
+      toast.error(err instanceof Error ? err.message : 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 font-sans px-4">
-      <div className="w-full max-w-md">
-        {/* Brand Header */}
-        <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-12 h-12 bg-gradient-to-tr from-indigo-600 to-violet-600 rounded-xl text-white font-extrabold text-lg shadow-md shadow-indigo-200 mb-4">
-            A
+    <div className="admin-shell min-h-screen font-sans">
+      <div className="grid min-h-screen lg:grid-cols-[1.1fr_0.9fr]">
+        <section className="relative hidden overflow-hidden p-10 text-white lg:flex lg:flex-col lg:justify-between" style={{ backgroundColor: 'color-mix(in srgb, var(--admin-primary, #0f766e) 30%, #0f172a)' }}>
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, color-mix(in srgb, var(--admin-primary, #0f766e) 42%, transparent), transparent 34%), linear-gradient(45deg, color-mix(in srgb, var(--admin-secondary, #2563eb) 30%, transparent), transparent 42%)' }} />
+          <div className="relative">
+            <div className="flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg text-sm font-black" style={{ backgroundColor: 'var(--admin-surface, #ffffff)', color: 'var(--admin-primary, #0f766e)' }}>
+                A
+              </div>
+              <div>
+                <div className="text-sm font-black tracking-tight">Apex CMS</div>
+                <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: 'color-mix(in srgb, var(--admin-primary, #0f766e) 28%, white)' }}>
+                  <ShieldCheck className="h-3 w-3" />
+                  Secured Admin
+                </div>
+              </div>
+            </div>
           </div>
-          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Welcome back</h1>
-          <p className="text-sm text-slate-500 mt-1">Sign in to your admin panel</p>
-        </div>
 
-        {/* Auth Card */}
-        <div className="bg-white rounded-xl border border-slate-200 p-8 shadow-sm shadow-slate-100">
-          <form onSubmit={handleLogin} className="space-y-5">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                Email Address
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                  <Mail className="w-4 h-4" />
-                </span>
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="you@company.com"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-400"
-                />
+          <div className="relative max-w-2xl">
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-white/65">Enterprise Website Operations</p>
+            <h1 className="mt-4 text-5xl font-black leading-tight tracking-tight">
+              Manage every page, lead, job, and campaign from one focused console.
+            </h1>
+            <p className="mt-5 max-w-xl text-base leading-7 text-white/75">
+              Content, media, products, services, careers, and inquiries stay organized behind a role-based control center.
+            </p>
+          </div>
+
+          <div className="relative grid grid-cols-3 gap-3">
+            {['Content', 'Careers', 'Inquiries'].map((item) => (
+              <div key={item} className="rounded-lg border border-white/10 bg-white/10 p-4 backdrop-blur">
+                <div className="text-xs font-bold uppercase tracking-[0.16em] text-slate-400">{item}</div>
+                <div className="mt-3 h-1.5 rounded-full bg-white/20">
+                  <div
+                    className="h-full rounded-full bg-emerald-300"
+                    style={{ width: item === 'Content' ? '86%' : item === 'Careers' ? '64%' : '72%' }}
+                  />
+                </div>
               </div>
+            ))}
+          </div>
+        </section>
+
+        <main className="flex min-h-screen items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
+          <div className="w-full max-w-md">
+            <div className="mb-8 lg:hidden">
+              <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-lg text-sm font-black text-white" style={{ backgroundColor: 'var(--admin-primary, #0f766e)' }}>
+                A
+              </div>
+              <h1 className="text-3xl font-black tracking-tight" style={{ color: 'var(--admin-text, #111827)' }}>Apex CMS</h1>
+              <p className="mt-1 text-sm text-slate-500">Enterprise content management console</p>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">
-                Password
-              </label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
-                  <Lock className="w-4 h-4" />
-                </span>
-                <input
-                  type="password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-400"
-                />
+            <div className="admin-card p-6 sm:p-8">
+              <div className="mb-7">
+                <p className="admin-kicker">Admin Access</p>
+                <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950">Welcome back</h2>
+                <p className="mt-1 text-sm text-slate-500">Sign in to manage the website content.</p>
               </div>
+
+              <form onSubmit={handleLogin} className="space-y-5">
+                <div>
+                  <label className="admin-label mb-2 block">Email Address</label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                      <Mail className="h-4 w-4" />
+                    </span>
+                    <input
+                      type="email"
+                      required
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@company.com"
+                      className="admin-field pl-10"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="admin-label mb-2 block">Password</label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                      <Lock className="h-4 w-4" />
+                    </span>
+                    <input
+                      type="password"
+                      required
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="Password"
+                      className="admin-field pl-10"
+                    />
+                  </div>
+                </div>
+
+                <button type="submit" disabled={loading} className="admin-button-primary w-full">
+                  {loading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>Signing in...</span>
+                    </>
+                  ) : (
+                    <span>Sign in</span>
+                  )}
+                </button>
+              </form>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded-lg text-sm font-semibold transition-all shadow-sm cursor-pointer disabled:cursor-not-allowed mt-2"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Signing in...</span>
-                </>
-              ) : (
-                <span>Sign in</span>
-              )}
-            </button>
-          </form>
-        </div>
-
-        <p className="text-center text-[10px] text-slate-400 tracking-wider uppercase mt-8">
-          Apex CMS &bull; Enterprise Content Management
-        </p>
+            <p className="mt-6 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">
+              Apex CMS - Enterprise Content Management
+            </p>
+          </div>
+        </main>
       </div>
     </div>
   );

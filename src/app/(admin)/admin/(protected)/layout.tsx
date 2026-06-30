@@ -1,6 +1,7 @@
 import { getSession } from '@/lib/auth';
 import { redirect } from 'next/navigation';
-import Sidebar from '@/components/admin/Sidebar';
+import { prisma } from '@/lib/prisma';
+import AdminChrome from '@/components/admin/AdminChrome';
 
 export default async function ProtectedAdminLayout({
   children,
@@ -13,15 +14,13 @@ export default async function ProtectedAdminLayout({
     redirect('/admin/login');
   }
 
+  const settings = await prisma.websiteSettings.findFirst();
+
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 font-sans">
-      {/* Dynamic CSS Customizations for Public Pages (Isolated from Admin) */}
-      <Sidebar user={session} />
-      <main className="flex-1 pl-[260px] min-h-screen overflow-y-auto">
-        <div className="p-8 max-w-7xl mx-auto">
-          {children}
-        </div>
-      </main>
+    <div className="admin-shell font-sans">
+      <AdminChrome user={session} companyName={settings?.companyName || 'Apex CMS'}>
+        {children}
+      </AdminChrome>
     </div>
   );
 }

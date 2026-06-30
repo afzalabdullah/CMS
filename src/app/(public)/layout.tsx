@@ -1,6 +1,11 @@
 import { prisma } from '@/lib/prisma';
 import Header from '@/components/public/Header';
 import Footer from '@/components/public/Footer';
+import type { Menu } from '@prisma/client';
+
+type MenuWithChildren = Menu & {
+  children: Menu[];
+};
 
 export default async function PublicLayout({
   children,
@@ -9,11 +14,16 @@ export default async function PublicLayout({
 }) {
   const settings = await prisma.websiteSettings.findFirst() || {
     companyName: 'Apex Enterprises',
-    themePrimaryColor: '#3b82f6',
-    themeSecondaryColor: '#14b8a6',
-    themeBackgroundColor: '#0b0f19',
-    themeSurfaceColor: '#1f2937',
-    themeTextColor: '#f9fafb',
+    email: 'info@apex.com',
+    phone: '+1 555 0100',
+    whatsapp: '+1 555 0100',
+    address: 'Corporate Office',
+    googleMapIframe: '',
+    themePrimaryColor: '#0f766e',
+    themeSecondaryColor: '#2563eb',
+    themeBackgroundColor: '#f6f8fb',
+    themeSurfaceColor: '#ffffff',
+    themeTextColor: '#111827',
   };
 
   // Fetch active menus
@@ -22,21 +32,21 @@ export default async function PublicLayout({
     orderBy: { order: 'asc' },
   });
 
-  const rootMenus = menus.filter((m: any) => !m.parentId);
-  const childMenus = menus.filter((m: any) => m.parentId);
+  const rootMenus = menus.filter((menu) => !menu.parentId);
+  const childMenus = menus.filter((menu) => menu.parentId);
 
-  const structuredMenus = rootMenus.map((parent: any) => ({
+  const structuredMenus: MenuWithChildren[] = rootMenus.map((parent) => ({
     ...parent,
     children: childMenus
-      .filter((child: any) => child.parentId === parent.id)
-      .sort((a: any, b: any) => a.order - b.order),
+      .filter((child) => child.parentId === parent.id)
+      .sort((a, b) => a.order - b.order),
   }));
 
-  const primary = settings.themePrimaryColor || '#3b82f6';
-  const secondary = settings.themeSecondaryColor || '#14b8a6';
-  const background = settings.themeBackgroundColor || '#0b0f19';
-  const surface = settings.themeSurfaceColor || '#1f2937';
-  const text = settings.themeTextColor || '#f9fafb';
+  const primary = settings.themePrimaryColor || '#0f766e';
+  const secondary = settings.themeSecondaryColor || '#2563eb';
+  const background = settings.themeBackgroundColor || '#f6f8fb';
+  const surface = settings.themeSurfaceColor || '#ffffff';
+  const text = settings.themeTextColor || '#111827';
 
   return (
     <>
@@ -47,6 +57,22 @@ export default async function PublicLayout({
           --pub-bg: ${background};
           --pub-surface: ${surface};
           --pub-text: ${text};
+          --primary: ${primary};
+          --secondary: ${secondary};
+          --background: ${background};
+          --background-alt: color-mix(in srgb, ${surface} 72%, ${background});
+          --surface: ${surface};
+          --surface-border: color-mix(in srgb, ${primary} 16%, transparent);
+          --border: color-mix(in srgb, ${primary} 16%, transparent);
+          --text: ${text};
+          --text-muted: color-mix(in srgb, ${text} 68%, transparent);
+          --text-dim: color-mix(in srgb, ${text} 46%, transparent);
+          --success: #22c55e;
+          --danger: #ef4444;
+          --radius-sm: 0.5rem;
+          --radius-md: 0.75rem;
+          --radius-lg: 1rem;
+          --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.16);
         }
       `}} />
       <div 

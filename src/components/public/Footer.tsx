@@ -1,10 +1,12 @@
-import {
-  MapPin,
-  Phone,
-  Mail,
-  MessageSquare,
-} from 'lucide-react';
-import { FaFacebook, FaTwitter, FaLinkedin } from 'react-icons/fa';
+import Link from 'next/link';
+import { Mail, MapPin, MessageSquare, Phone, Zap } from 'lucide-react';
+import { FaFacebook, FaLinkedin, FaTwitter } from 'react-icons/fa';
+
+interface SocialLinks {
+  facebook?: string;
+  twitter?: string;
+  linkedin?: string;
+}
 
 interface WebsiteSettings {
   companyName: string;
@@ -12,7 +14,7 @@ interface WebsiteSettings {
   phone?: string | null;
   whatsapp?: string | null;
   address?: string | null;
-  socialLinks?: any | null;
+  socialLinks?: unknown;
   footerText?: string | null;
   seoDefaultDescription?: string | null;
 }
@@ -21,116 +23,117 @@ interface FooterProps {
   settings: WebsiteSettings;
 }
 
+const quickLinks = [
+  { href: '/about', label: 'About Us' },
+  { href: '/services', label: 'Our Services' },
+  { href: '/industries', label: 'Industries We Serve' },
+  { href: '/products', label: 'Products and Solutions' },
+];
+
 export default function Footer({ settings }: FooterProps) {
-  const social = settings.socialLinks || {};
+  const social = getSocialLinks(settings.socialLinks);
+  const socialClass = 'flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white transition hover:bg-white/20';
 
   return (
-    <footer className="bg-slate-950 text-slate-400 border-t border-slate-900/60 py-16 font-sans">
-      <div className="container mx-auto px-4 max-w-6xl space-y-12">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10">
-
-          {/* Col 1: Profile */}
+    <footer className="border-t border-[color-mix(in_srgb,var(--pub-primary)_18%,transparent)] bg-[color-mix(in_srgb,var(--pub-primary)_18%,#0f172a)] py-16 text-white">
+      <div className="container mx-auto max-w-6xl space-y-12 px-4">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-4">
           <div className="space-y-4">
-            <div className="text-slate-100 font-extrabold text-lg tracking-tight flex items-center gap-1.5">
-              <span className="text-indigo-500">⚡</span>
+            <div className="flex items-center gap-2 text-lg font-black tracking-tight text-white">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-white/12">
+                <Zap className="h-4 w-4 text-[var(--pub-secondary)]" aria-hidden="true" />
+              </span>
               {settings.companyName}
             </div>
-            <p className="text-xs leading-relaxed text-slate-400 font-medium">
-              {settings.seoDefaultDescription || 'Delivering premium manufacturing, distribution, and enterprise software engineering services globally.'}
+            <p className="text-sm font-medium leading-6 text-white/70">
+              {settings.seoDefaultDescription || 'Delivering dependable services, products, and business systems.'}
             </p>
           </div>
 
-          {/* Col 2: Quick Links */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Quick Links</h4>
-            <ul className="space-y-2 text-xs font-semibold list-none pl-0">
-              <li>
-                <a href="/about" className="hover:text-indigo-400 transition-colors">About Us</a>
-              </li>
-              <li>
-                <a href="/services" className="hover:text-indigo-400 transition-colors">Our Services</a>
-              </li>
-              <li>
-                <a href="/industries" className="hover:text-indigo-400 transition-colors">Industries We Serve</a>
-              </li>
-              <li>
-                <a href="/products" className="hover:text-indigo-400 transition-colors">Products & Solutions</a>
-              </li>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">Quick Links</h2>
+            <ul className="space-y-2 text-sm font-semibold">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="text-white/68 transition hover:text-white">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
             </ul>
           </div>
 
-          {/* Col 3: Contact Directory */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Contact Directory</h4>
-            <ul className="space-y-2.5 text-xs list-none pl-0 font-medium">
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">Contact Directory</h2>
+            <ul className="space-y-3 text-sm font-medium text-white/70">
               {settings.address && (
                 <li className="flex items-start gap-2">
-                  <MapPin className="w-4 h-4 text-slate-500 shrink-0 mt-0.5" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[var(--pub-secondary)]" aria-hidden="true" />
                   <span>{settings.address}</span>
                 </li>
               )}
               {settings.phone && (
                 <li className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-slate-500 shrink-0" />
+                  <Phone className="h-4 w-4 shrink-0 text-[var(--pub-secondary)]" aria-hidden="true" />
                   <span>{settings.phone}</span>
                 </li>
               )}
               {settings.email && (
                 <li className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-slate-500 shrink-0" />
+                  <Mail className="h-4 w-4 shrink-0 text-[var(--pub-secondary)]" aria-hidden="true" />
                   <span>{settings.email}</span>
                 </li>
               )}
               {settings.whatsapp && (
                 <li className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-slate-500 shrink-0" />
+                  <MessageSquare className="h-4 w-4 shrink-0 text-[var(--pub-secondary)]" aria-hidden="true" />
                   <span>WhatsApp: {settings.whatsapp}</span>
                 </li>
               )}
             </ul>
           </div>
 
-          {/* Col 4: Social Icons */}
           <div className="space-y-4">
-            <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider">Follow Us</h4>
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-white/80">Follow Us</h2>
             <div className="flex gap-3">
               {social.facebook && (
-                <a
-                  href={social.facebook} target="_blank" rel="noreferrer"
-                  className="w-9 h-9 bg-slate-900 border border-slate-800 hover:border-slate-700 hover:bg-slate-800 text-slate-300 hover:text-slate-100 rounded-lg flex items-center justify-center transition-all"
-                  aria-label="Facebook"
-                >
-                  <FaFacebook className="w-4 h-4" />
+                <a href={social.facebook} target="_blank" rel="noreferrer" className={socialClass} aria-label="Facebook">
+                  <FaFacebook className="h-4 w-4" />
                 </a>
               )}
               {social.twitter && (
-                <a
-                  href={social.twitter} target="_blank" rel="noreferrer"
-                  className="w-9 h-9 bg-slate-900 border border-slate-800 hover:border-slate-700 hover:bg-slate-800 text-slate-300 hover:text-slate-100 rounded-lg flex items-center justify-center transition-all"
-                  aria-label="Twitter"
-                >
-                  <FaTwitter className="w-4 h-4" />
+                <a href={social.twitter} target="_blank" rel="noreferrer" className={socialClass} aria-label="Twitter">
+                  <FaTwitter className="h-4 w-4" />
                 </a>
               )}
               {social.linkedin && (
-                <a
-                  href={social.linkedin} target="_blank" rel="noreferrer"
-                  className="w-9 h-9 bg-slate-900 border border-slate-800 hover:border-slate-700 hover:bg-slate-800 text-slate-300 hover:text-slate-100 rounded-lg flex items-center justify-center transition-all"
-                  aria-label="LinkedIn"
-                >
-                  <FaLinkedin className="w-4 h-4" />
+                <a href={social.linkedin} target="_blank" rel="noreferrer" className={socialClass} aria-label="LinkedIn">
+                  <FaLinkedin className="h-4 w-4" />
                 </a>
               )}
             </div>
           </div>
         </div>
 
-        {/* Footer Bottom info */}
-        <div className="border-t border-slate-900/60 pt-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+        <div className="flex flex-col gap-4 border-t border-white/12 pt-8 text-xs font-bold uppercase tracking-[0.16em] text-white/55 sm:flex-row sm:items-center sm:justify-between">
           <div>{settings.footerText || `© ${new Date().getFullYear()} ${settings.companyName}. All rights reserved.`}</div>
           <div>Powered by Apex CMS</div>
         </div>
       </div>
     </footer>
   );
+}
+
+function getSocialLinks(value: unknown): SocialLinks {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    return {};
+  }
+
+  const record = value as Record<string, unknown>;
+
+  return {
+    facebook: typeof record.facebook === 'string' ? record.facebook : undefined,
+    twitter: typeof record.twitter === 'string' ? record.twitter : undefined,
+    linkedin: typeof record.linkedin === 'string' ? record.linkedin : undefined,
+  };
 }

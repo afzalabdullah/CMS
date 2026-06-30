@@ -26,7 +26,7 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
     if (block.action.type === 'ALERT') {
       alert(block.action.value || 'Action trigger alert!');
     } else if (block.action.type === 'LINK' && block.action.value) {
-      window.location.href = block.action.value;
+      window.location.assign(block.action.value);
     }
   };
 

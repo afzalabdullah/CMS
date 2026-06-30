@@ -15,7 +15,8 @@ import {
   Mail, 
   Image as ImageIcon, 
   Settings, 
-  LogOut 
+  LogOut,
+  ShieldCheck
 } from 'lucide-react';
 
 interface SidebarProps {
@@ -24,6 +25,8 @@ interface SidebarProps {
     email: string;
     role: 'SUPER_ADMIN' | 'ADMIN_CONTENT' | 'HR' | 'SALES';
   };
+  companyName: string;
+  collapsed: boolean;
 }
 
 const menuSections = [
@@ -66,7 +69,7 @@ const menuSections = [
   },
 ];
 
-export default function Sidebar({ user }: SidebarProps) {
+export default function Sidebar({ user, companyName, collapsed }: SidebarProps) {
   const pathname = usePathname();
 
   const handleLogout = async () => {
@@ -84,30 +87,37 @@ export default function Sidebar({ user }: SidebarProps) {
   const initials = user.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
 
   return (
-    <aside className="w-[260px] bg-slate-900 border-r border-slate-800 flex flex-col h-screen fixed top-0 left-0 z-50 text-slate-300">
-      {/* Brand Header */}
-      <div className="p-5 flex items-center gap-3 border-b border-slate-800">
-        <div className="w-9 h-9 bg-indigo-600 rounded-lg flex items-center justify-center font-extrabold text-white text-base shrink-0">
-          A
-        </div>
-        <div>
-          <div className="font-bold text-slate-100 text-sm tracking-tight">Apex CMS</div>
-          <div className="text-[10px] text-emerald-400 font-semibold tracking-wider uppercase">Production</div>
-        </div>
+    <aside
+      className={`admin-sidebar ${
+        collapsed ? 'lg:w-[84px]' : 'lg:w-[260px]'
+      }`}
+    >
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-4" style={{ borderColor: 'color-mix(in srgb, var(--admin-primary, #0f766e) 12%, #e2e8f0)' }}>
+        <Link href="/admin/dashboard" className={`flex min-w-0 items-center gap-3 ${collapsed ? 'lg:justify-center' : ''}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-black text-white shadow-sm" style={{ backgroundColor: 'var(--admin-primary, #0f766e)' }}>
+            A
+          </div>
+          <div className={`min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
+            <div className="truncate text-sm font-black tracking-tight">{companyName}</div>
+            <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.18em]" style={{ color: 'var(--admin-primary, #0f766e)' }}>
+              <ShieldCheck className="h-3 w-3" />
+              Production
+            </div>
+          </div>
+        </Link>
       </div>
 
-      {/* Navigation Area */}
-      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+      <nav className={`flex-1 overflow-y-auto px-3 py-4 ${collapsed ? 'lg:px-2' : ''}`}>
         {menuSections.map((section) => {
           const visibleItems = section.items.filter((item) => canSee(item.roles));
           if (visibleItems.length === 0) return null;
 
           return (
-            <div key={section.label} className="space-y-1">
-              <div className="px-3 text-[10px] font-semibold text-slate-500 tracking-wider uppercase">
+            <div key={section.label} className={`mb-5 space-y-1 ${collapsed ? 'lg:w-full' : ''}`}>
+              <div className={`px-3 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400 ${collapsed ? 'lg:text-center lg:px-0' : ''}`}>
                 {section.label}
               </div>
-              <ul className="space-y-[2px]">
+              <ul className={`space-y-1 ${collapsed ? 'lg:w-full' : ''}`}>
                 {visibleItems.map((item) => {
                   const Icon = item.icon;
                   const isActive = pathname === item.url || pathname.startsWith(item.url + '/');
@@ -115,14 +125,19 @@ export default function Sidebar({ user }: SidebarProps) {
                     <li key={item.url}>
                       <Link
                         href={item.url}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-md text-xs font-medium transition-all ${
-                          isActive 
-                            ? 'bg-indigo-600 text-white font-semibold' 
-                            : 'hover:bg-slate-800/60 hover:text-slate-100'
+                        title={collapsed ? item.title : undefined}
+                        className={`flex h-10 items-center gap-2 rounded-lg px-3 text-xs font-bold transition lg:w-full ${
+                          collapsed ? 'lg:justify-center lg:px-0' : ''
                         }`}
+                        style={{
+                          backgroundColor: isActive ? 'var(--admin-primary, #0f766e)' : 'transparent',
+                          border: isActive ? '1px solid transparent' : '1px solid transparent',
+                          color: isActive ? '#ffffff' : 'color-mix(in srgb, var(--admin-text, #111827) 76%, #64748b)',
+                          boxShadow: isActive ? '0 1px 2px rgba(15, 23, 42, 0.12)' : undefined,
+                        }}
                       >
-                        <Icon className="w-4 h-4 shrink-0" />
-                        <span>{item.title}</span>
+                        <Icon className="h-4 w-4 shrink-0" />
+                        <span className={`whitespace-nowrap ${collapsed ? 'lg:hidden' : ''}`}>{item.title}</span>
                       </Link>
                     </li>
                   );
@@ -133,23 +148,23 @@ export default function Sidebar({ user }: SidebarProps) {
         })}
       </nav>
 
-      {/* User profile footer */}
-      <div className="p-4 border-t border-slate-800 bg-slate-950/40">
-        <div className="flex items-center gap-3 mb-3">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 flex items-center justify-center text-xs font-bold shrink-0">
+      <div className="hidden border-t p-4 lg:block" style={{ borderColor: 'color-mix(in srgb, var(--admin-primary, #0f766e) 12%, #e2e8f0)', backgroundColor: 'color-mix(in srgb, var(--admin-primary, #0f766e) 4%, transparent)' }}>
+        <div className={`mb-3 flex items-center gap-3 ${collapsed ? 'justify-center' : ''}`}>
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-white text-xs font-black shadow-sm" style={{ borderColor: 'color-mix(in srgb, var(--admin-primary, #0f766e) 18%, #e2e8f0)', color: 'var(--admin-primary, #0f766e)' }}>
             {initials}
           </div>
-          <div className="flex flex-col min-w-0">
-            <span className="font-semibold text-xs text-slate-200 truncate">{user.name}</span>
-            <span className="text-[10px] text-slate-500 truncate capitalize">{user.role.replace(/_/g, ' ').toLowerCase()}</span>
+          <div className={`flex min-w-0 flex-col ${collapsed ? 'lg:hidden' : ''}`}>
+            <span className="truncate text-sm font-bold">{user.name}</span>
+            <span className="truncate text-[11px] font-semibold capitalize text-slate-500">{user.role.replace(/_/g, ' ').toLowerCase()}</span>
           </div>
         </div>
         <button 
           onClick={handleLogout} 
-          className="w-full flex items-center justify-center gap-2 px-3 py-1.5 border border-rose-500/20 hover:border-rose-500/40 bg-rose-500/5 hover:bg-rose-500/10 text-rose-400 rounded-md text-xs font-medium transition-all"
+          className={`admin-button-secondary w-full text-xs ${collapsed ? 'lg:px-0' : ''}`}
+          title="Sign out"
         >
-          <LogOut className="w-3.5 h-3.5" />
-          <span>Sign out</span>
+          <LogOut className="h-3.5 w-3.5" />
+          <span className={collapsed ? 'lg:hidden' : ''}>Sign out</span>
         </button>
       </div>
     </aside>

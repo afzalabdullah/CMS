@@ -34,11 +34,11 @@ export default function SettingsAdminPage() {
   const [seoDefaultDescription, setSeoDefaultDescription] = useState('');
 
   // Colors states
-  const [themePrimaryColor, setThemePrimaryColor] = useState('#3b82f6');
-  const [themeSecondaryColor, setThemeSecondaryColor] = useState('#14b8a6');
-  const [themeBackgroundColor, setThemeBackgroundColor] = useState('#0b0f19');
-  const [themeSurfaceColor, setThemeSurfaceColor] = useState('#1f2937');
-  const [themeTextColor, setThemeTextColor] = useState('#f9fafb');
+  const [themePrimaryColor, setThemePrimaryColor] = useState('#0f766e');
+  const [themeSecondaryColor, setThemeSecondaryColor] = useState('#2563eb');
+  const [themeBackgroundColor, setThemeBackgroundColor] = useState('#f6f8fb');
+  const [themeSurfaceColor, setThemeSurfaceColor] = useState('#ffffff');
+  const [themeTextColor, setThemeTextColor] = useState('#111827');
 
   // Social links
   const [facebook, setFacebook] = useState('');
@@ -50,44 +50,50 @@ export default function SettingsAdminPage() {
   const [isFaviconPickerOpen, setIsFaviconPickerOpen] = useState(false);
 
   useEffect(() => {
-    fetchSettings();
+    let isMounted = true;
+
+    fetch('/api/settings')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load website settings');
+        return res.json();
+      })
+      .then((data) => {
+        if (!isMounted) return;
+
+        setCompanyName(data.companyName || '');
+        setLogoUrl(data.logoUrl || '');
+        setFaviconUrl(data.faviconUrl || '');
+        setEmail(data.email || '');
+        setPhone(data.phone || '');
+        setWhatsapp(data.whatsapp || '');
+        setAddress(data.address || '');
+        setFooterText(data.footerText || '');
+        setGoogleMapIframe(data.googleMapIframe || '');
+        setSeoDefaultTitle(data.seoDefaultTitle || '');
+        setSeoDefaultDescription(data.seoDefaultDescription || '');
+
+        setThemePrimaryColor(data.themePrimaryColor || '#0f766e');
+        setThemeSecondaryColor(data.themeSecondaryColor || '#2563eb');
+        setThemeBackgroundColor(data.themeBackgroundColor || '#f6f8fb');
+        setThemeSurfaceColor(data.themeSurfaceColor || '#ffffff');
+        setThemeTextColor(data.themeTextColor || '#111827');
+
+        const social = data.socialLinks || {};
+        setFacebook(social.facebook || '');
+        setTwitter(social.twitter || '');
+        setLinkedin(social.linkedin || '');
+      })
+      .catch((err: unknown) => {
+        if (isMounted) toast.error(err instanceof Error ? err.message : 'Failed to fetch settings');
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
-
-  const fetchSettings = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/settings');
-      if (!res.ok) throw new Error('Failed to load website settings');
-      const data = await res.json();
-
-      setCompanyName(data.companyName || '');
-      setLogoUrl(data.logoUrl || '');
-      setFaviconUrl(data.faviconUrl || '');
-      setEmail(data.email || '');
-      setPhone(data.phone || '');
-      setWhatsapp(data.whatsapp || '');
-      setAddress(data.address || '');
-      setFooterText(data.footerText || '');
-      setGoogleMapIframe(data.googleMapIframe || '');
-      setSeoDefaultTitle(data.seoDefaultTitle || '');
-      setSeoDefaultDescription(data.seoDefaultDescription || '');
-
-      setThemePrimaryColor(data.themePrimaryColor || '#3b82f6');
-      setThemeSecondaryColor(data.themeSecondaryColor || '#14b8a6');
-      setThemeBackgroundColor(data.themeBackgroundColor || '#0b0f19');
-      setThemeSurfaceColor(data.themeSurfaceColor || '#1f2937');
-      setThemeTextColor(data.themeTextColor || '#f9fafb');
-
-      const social = data.socialLinks || {};
-      setFacebook(social.facebook || '');
-      setTwitter(social.twitter || '');
-      setLinkedin(social.linkedin || '');
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to fetch settings');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const applyPreset = (primary: string, secondary: string, bg: string, surface: string, text: string) => {
     setThemePrimaryColor(primary);
@@ -95,7 +101,7 @@ export default function SettingsAdminPage() {
     setThemeBackgroundColor(bg);
     setThemeSurfaceColor(surface);
     setThemeTextColor(text);
-    toast.success('Theme preset applied! Click Save to apply to public website.');
+    toast.success('Theme preset applied. Click Save to apply it across the website and admin panel.');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -140,8 +146,8 @@ export default function SettingsAdminPage() {
       setTimeout(() => {
         window.location.reload();
       }, 1000);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to save configurations');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save configurations');
     } finally {
       setSubmitting(false);
     }
@@ -184,11 +190,13 @@ export default function SettingsAdminPage() {
                 Theme Presets:
               </span>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => applyPreset('#3b82f6', '#14b8a6', '#0b0f19', '#1f2937', '#f9fafb')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">⚡ Apex Dark</button>
-                <button type="button" onClick={() => applyPreset('#10b981', '#059669', '#064e3b', '#022c22', '#ecfdf5')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">🍃 Emerald Mint</button>
-                <button type="button" onClick={() => applyPreset('#f59e0b', '#d97706', '#1c1917', '#292524', '#fef3c7')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">🍂 Royal Amber</button>
-                <button type="button" onClick={() => applyPreset('#8b5cf6', '#ec4899', '#0f091c', '#1b122c', '#f3e8ff')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">🌌 Deep Purple</button>
-                <button type="button" onClick={() => applyPreset('#3b82f6', '#14b8a6', '#f8fafc', '#ffffff', '#0f172a')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">☀️ Clean Light</button>
+                <button type="button" onClick={() => applyPreset('#4f46e5', '#06b6d4', '#f8fafc', '#ffffff', '#0f172a')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">SaaS Indigo</button>
+                <button type="button" onClick={() => applyPreset('#0284c7', '#0d9488', '#f5f9fc', '#ffffff', '#102033')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">SaaS Sky</button>
+                <button type="button" onClick={() => applyPreset('#059669', '#2563eb', '#f6fbf9', '#ffffff', '#0f1f1a')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">SaaS Emerald</button>
+                <button type="button" onClick={() => applyPreset('#0f766e', '#2563eb', '#f6f8fb', '#ffffff', '#111827')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">Corporate Teal</button>
+                <button type="button" onClick={() => applyPreset('#1e3a8a', '#0891b2', '#f7f9fc', '#ffffff', '#111827')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">Corporate Navy</button>
+                <button type="button" onClick={() => applyPreset('#334155', '#0f766e', '#f8fafc', '#ffffff', '#0f172a')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">Enterprise Slate</button>
+                <button type="button" onClick={() => applyPreset('#22d3ee', '#818cf8', '#0b1120', '#111827', '#f8fafc')} className="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-md font-medium transition-all cursor-pointer">SaaS Dark</button>
               </div>
             </div>
 

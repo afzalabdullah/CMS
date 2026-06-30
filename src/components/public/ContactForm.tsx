@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Loader2, Send, CheckCircle2 } from 'lucide-react';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -39,9 +40,9 @@ export default function ContactForm() {
       }
 
       setSuccess(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.message || 'An unexpected error occurred during submission.');
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred during submission.');
     } finally {
       setLoading(false);
     }
@@ -49,129 +50,80 @@ export default function ContactForm() {
 
   if (success) {
     return (
-      <div style={{ textAlign: 'center', padding: '40px 24px', background: 'var(--surface)', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-md)' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>✉</div>
-        <h3 style={{ fontSize: '1.5rem', color: 'var(--success)', marginBottom: '8px' }}>Inquiry Received!</h3>
-        <p style={{ color: 'var(--text-muted)' }}>
-          Thank you for reaching out to us. Your contact form submission has been saved, and our representative will get back to you shortly.
+      <div className="rounded-2xl border border-[color-mix(in_srgb,var(--pub-primary)_18%,transparent)] bg-[var(--pub-surface)]/80 p-8 text-center shadow-2xl backdrop-blur">
+        <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-[var(--pub-primary)]" />
+        <h3 className="text-2xl font-black text-[var(--pub-text)]">Inquiry Received</h3>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)]">
+          Thank you for reaching out. Your inquiry has been saved and our representative will get back to you shortly.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <h3 style={{ fontSize: '1.5rem', color: 'var(--text)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-        Send Us a Message
-      </h3>
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-[color-mix(in_srgb,var(--pub-primary)_16%,transparent)] bg-[var(--pub-surface)]/78 p-5 shadow-2xl backdrop-blur sm:p-7">
+      <div className="mb-6">
+        <p className="text-xs font-black uppercase tracking-[0.18em] text-[var(--pub-primary)]">Contact Form</p>
+        <h3 className="mt-2 text-2xl font-black tracking-tight text-[var(--pub-text)]">Send Us a Message</h3>
+      </div>
 
       {error && (
-        <div style={{ padding: '12px 16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', color: 'var(--danger)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}>
+        <div className="mb-5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300">
           {error}
         </div>
       )}
 
-      <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label">Your Name *</label>
-          <input
-            type="text"
-            name="name"
-            required
-            className="form-input"
-            value={formData.name}
-            onChange={handleInputChange}
-            placeholder="John Doe"
-          />
-        </div>
-
-        <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label">Email Address *</label>
-          <input
-            type="email"
-            name="email"
-            required
-            className="form-input"
-            value={formData.email}
-            onChange={handleInputChange}
-            placeholder="john@example.com"
-          />
-        </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Your Name *">
+          <input name="name" required className="public-field" value={formData.name} onChange={handleInputChange} placeholder="John Doe" />
+        </Field>
+        <Field label="Email Address *">
+          <input type="email" name="email" required className="public-field" value={formData.email} onChange={handleInputChange} placeholder="john@example.com" />
+        </Field>
+        <Field label="Phone Number *">
+          <input type="tel" name="phone" required className="public-field" value={formData.phone} onChange={handleInputChange} placeholder="+1 (555) 019-2834" />
+        </Field>
+        <Field label="Company Name">
+          <input name="company" className="public-field" value={formData.company} onChange={handleInputChange} placeholder="ACME Corp" />
+        </Field>
       </div>
 
-      <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-        <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label">Phone Number *</label>
-          <input
-            type="tel"
-            name="phone"
-            required
-            className="form-input"
-            value={formData.phone}
-            onChange={handleInputChange}
-            placeholder="+1 (555) 019-2834"
-          />
-        </div>
-
-        <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label">Company Name</label>
-          <input
-            type="text"
-            name="company"
-            className="form-input"
-            value={formData.company}
-            onChange={handleInputChange}
-            placeholder="ACME Corp"
-          />
-        </div>
-      </div>
-
-      <div className="grid-2" style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: '20px' }}>
-        <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label">Subject *</label>
-          <input
-            type="text"
-            name="subject"
-            required
-            className="form-input"
-            value={formData.subject}
-            onChange={handleInputChange}
-            placeholder="Inquiry Topic"
-          />
-        </div>
-
-        <div className="form-group" style={{ margin: 0 }}>
-          <label className="form-label">Inquiry Type *</label>
-          <select
-            name="inquiryType"
-            className="form-select"
-            value={formData.inquiryType}
-            onChange={handleInputChange}
-          >
+      <div className="mt-4 grid gap-4 sm:grid-cols-[1.2fr_0.8fr]">
+        <Field label="Subject *">
+          <input name="subject" required className="public-field" value={formData.subject} onChange={handleInputChange} placeholder="Inquiry topic" />
+        </Field>
+        <Field label="Inquiry Type *">
+          <select name="inquiryType" className="public-field" value={formData.inquiryType} onChange={handleInputChange}>
             <option value="GENERAL">General Inquiry</option>
             <option value="SALES">Sales / Quotes</option>
             <option value="SUPPORT">Technical Support</option>
             <option value="CAREER">Careers / Job Openings</option>
             <option value="PARTNERSHIP">Partnership / Alliance</option>
           </select>
-        </div>
+        </Field>
       </div>
 
-      <div className="form-group" style={{ margin: 0 }}>
-        <label className="form-label">Your Message *</label>
-        <textarea
-          name="message"
-          required
-          className="form-textarea"
-          value={formData.message}
-          onChange={handleInputChange}
-          placeholder="Please details your inquiry guidelines, specifications, or product questions here..."
-        />
+      <div className="mt-4">
+        <Field label="Your Message *">
+          <textarea name="message" required className="public-field min-h-36 resize-y" value={formData.message} onChange={handleInputChange} placeholder="Tell us what you need, including specifications, timelines, or product questions..." />
+        </Field>
       </div>
 
-      <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%' }}>
+      <button type="submit" disabled={loading} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--pub-primary)] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
         {loading ? 'Sending Message...' : 'Send Inquiry Message'}
       </button>
     </form>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-[color-mix(in_srgb,var(--pub-text)_72%,transparent)]">
+        {label}
+      </span>
+      {children}
+    </label>
   );
 }

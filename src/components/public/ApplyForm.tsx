@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { CheckCircle2, FileUp, Loader2, Send } from 'lucide-react';
 
 interface ApplyFormProps {
   jobId: string;
@@ -41,7 +42,6 @@ export default function ApplyForm({ jobId }: ApplyFormProps) {
     setLoading(true);
 
     try {
-      // 1. Upload CV file to media library
       const uploadData = new FormData();
       uploadData.append('file', cvFile);
 
@@ -58,7 +58,6 @@ export default function ApplyForm({ jobId }: ApplyFormProps) {
       const uploadResult = await uploadRes.json();
       const cvUrl = uploadResult.filepath;
 
-      // 2. Submit career application
       const applyRes = await fetch('/api/careers/apply', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -78,9 +77,9 @@ export default function ApplyForm({ jobId }: ApplyFormProps) {
       }
 
       setSuccess(true);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setError(err.message || 'An unexpected error occurred during submission.');
+      setError(err instanceof Error ? err.message : 'An unexpected error occurred during submission.');
     } finally {
       setLoading(false);
     }
@@ -88,93 +87,65 @@ export default function ApplyForm({ jobId }: ApplyFormProps) {
 
   if (success) {
     return (
-      <div style={{ textAlign: 'center', padding: '40px 24px', background: 'var(--surface)', border: '1px solid var(--surface-border)', borderRadius: 'var(--radius-md)' }}>
-        <div style={{ fontSize: '3rem', marginBottom: '16px' }}>🎉</div>
-        <h3 style={{ fontSize: '1.5rem', color: 'var(--success)', marginBottom: '8px' }}>Application Submitted!</h3>
-        <p style={{ color: 'var(--text-muted)' }}>
-          Thank you for applying. Our talent acquisition team will review your CV and contact you shortly if your profile aligns.
+      <div className="rounded-2xl border border-[color-mix(in_srgb,var(--pub-primary)_18%,transparent)] bg-[var(--pub-surface)]/80 p-8 text-center shadow-2xl backdrop-blur">
+        <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-[var(--pub-primary)]" />
+        <h3 className="text-2xl font-black text-[var(--pub-text)]">Application Submitted</h3>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)]">
+          Thank you for applying. Our talent acquisition team will review your CV and contact you if your profile aligns.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      <h3 style={{ fontSize: '1.25rem', color: 'var(--text)', borderBottom: '1px solid var(--border)', paddingBottom: '12px' }}>
-        Apply For This Position
-      </h3>
+    <form onSubmit={handleSubmit} className="rounded-2xl border border-[color-mix(in_srgb,var(--pub-primary)_16%,transparent)] bg-[var(--pub-surface)]/78 p-5 shadow-2xl backdrop-blur sm:p-7">
+      <div className="mb-6">
+        <p className="text-xs font-black uppercase tracking-[0.18em] text-[var(--pub-primary)]">Career Application</p>
+        <h3 className="mt-2 text-2xl font-black tracking-tight text-[var(--pub-text)]">Apply For This Position</h3>
+      </div>
 
       {error && (
-        <div style={{ padding: '12px 16px', background: 'rgba(239, 68, 68, 0.1)', border: '1px solid rgba(239, 68, 68, 0.2)', color: 'var(--danger)', borderRadius: 'var(--radius-sm)', fontSize: '0.9rem' }}>
+        <div className="mb-5 rounded-lg border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm font-semibold text-rose-300">
           {error}
         </div>
       )}
 
-      <div className="form-group">
-        <label className="form-label">Full Name *</label>
-        <input
-          type="text"
-          name="name"
-          required
-          className="form-input"
-          value={formData.name}
-          onChange={handleInputChange}
-          placeholder="John Doe"
-        />
+      <div className="space-y-4">
+        <Field label="Full Name *">
+          <input name="name" required className="public-field" value={formData.name} onChange={handleInputChange} placeholder="John Doe" />
+        </Field>
+        <Field label="Email Address *">
+          <input type="email" name="email" required className="public-field" value={formData.email} onChange={handleInputChange} placeholder="johndoe@example.com" />
+        </Field>
+        <Field label="Phone Number *">
+          <input type="tel" name="phone" required className="public-field" value={formData.phone} onChange={handleInputChange} placeholder="+1 (234) 567-890" />
+        </Field>
+        <Field label="CV / Resume *">
+          <div className="relative">
+            <input type="file" accept=".pdf,.doc,.docx" required className="public-field file:mr-4 file:rounded-md file:border-0 file:bg-[var(--pub-primary)] file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-white" onChange={handleFileChange} />
+            <FileUp className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--pub-primary)]" />
+          </div>
+        </Field>
+        <Field label="Cover Message">
+          <textarea name="coverLetter" className="public-field min-h-32 resize-y" value={formData.coverLetter} onChange={handleInputChange} placeholder="Briefly introduce yourself and outline why you are suitable for this opening..." />
+        </Field>
       </div>
 
-      <div className="form-group">
-        <label className="form-label">Email Address *</label>
-        <input
-          type="email"
-          name="email"
-          required
-          className="form-input"
-          value={formData.email}
-          onChange={handleInputChange}
-          placeholder="johndoe@example.com"
-        />
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">Phone Number *</label>
-        <input
-          type="tel"
-          name="phone"
-          required
-          className="form-input"
-          value={formData.phone}
-          onChange={handleInputChange}
-          placeholder="+1 (234) 567-890"
-        />
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">CV / Resume (PDF, DOCX up to 10MB) *</label>
-        <input
-          type="file"
-          accept=".pdf,.doc,.docx"
-          required
-          className="form-input"
-          style={{ padding: '8px 16px' }}
-          onChange={handleFileChange}
-        />
-      </div>
-
-      <div className="form-group">
-        <label className="form-label">Cover Message</label>
-        <textarea
-          name="coverLetter"
-          className="form-textarea"
-          value={formData.coverLetter}
-          onChange={handleInputChange}
-          placeholder="Briefly introduce yourself and outline why you are suitable for this opening..."
-        />
-      </div>
-
-      <button type="submit" disabled={loading} className="btn btn-primary" style={{ width: '100%' }}>
-        {loading ? 'Submitting Application...' : 'Submit Application Now'}
+      <button type="submit" disabled={loading} className="mt-6 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[var(--pub-primary)] px-5 py-3 text-sm font-black text-white shadow-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60">
+        {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+        {loading ? 'Submitting Application...' : 'Submit Application'}
       </button>
     </form>
+  );
+}
+
+function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-xs font-black uppercase tracking-[0.12em] text-[color-mix(in_srgb,var(--pub-text)_72%,transparent)]">
+        {label}
+      </span>
+      {children}
+    </label>
   );
 }

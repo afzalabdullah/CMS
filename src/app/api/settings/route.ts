@@ -12,11 +12,11 @@ export async function GET() {
         data: {
           companyName: 'Corporate CMS',
           email: 'info@corporate.com',
-          themePrimaryColor: '#3b82f6',
-          themeSecondaryColor: '#14b8a6',
-          themeBackgroundColor: '#0b0f19',
-          themeSurfaceColor: '#1f2937',
-          themeTextColor: '#f9fafb',
+          themePrimaryColor: '#0f766e',
+          themeSecondaryColor: '#2563eb',
+          themeBackgroundColor: '#f6f8fb',
+          themeSurfaceColor: '#ffffff',
+          themeTextColor: '#111827',
         },
       });
     }

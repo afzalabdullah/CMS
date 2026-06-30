@@ -1,14 +1,20 @@
 import Link from 'next/link';
+import type { Blog, BlogCategory, HomepageSection } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import HeroCarousel, { type HeroSlide } from '@/components/public/HeroCarousel';
+import PartnersCarousel from '@/components/public/PartnersCarousel';
+
+type HomepageSectionContent = Pick<HomepageSection, 'title' | 'subtitle' | 'description' | 'buttonText' | 'buttonLink' | 'image'>;
+type BlogWithCategory = Blog & { category: BlogCategory };
 
 // Active section helper
-function isSectionActive(sections: any[], key: string): boolean {
+function isSectionActive(sections: HomepageSection[], key: string): boolean {
   const section = sections.find((s) => s.sectionKey === key);
   return section ? section.isActive : false;
 }
 
 // Get section content helper
-function getSection(sections: any[], key: string) {
+function getSection(sections: HomepageSection[], key: string): HomepageSectionContent {
   return (
     sections.find((s) => s.sectionKey === key) || {
       title: '',
@@ -19,6 +25,43 @@ function getSection(sections: any[], key: string) {
       image: null,
     }
   );
+}
+
+function parseHeroSlides(section: ReturnType<typeof getSection>): HeroSlide[] {
+  if (section.image) {
+    try {
+      const parsed = JSON.parse(section.image);
+      if (Array.isArray(parsed)) {
+        return parsed.map((slide, index) => ({
+          id: slide.id || `hero-${index}`,
+          mediaType: slide.mediaType === 'video' ? 'video' : 'image',
+          src: slide.src || '',
+          title: slide.title || section.title || '',
+          subtitle: slide.subtitle || section.subtitle || '',
+          description: slide.description || section.description || '',
+          buttonText: slide.buttonText || section.buttonText || '',
+          buttonLink: slide.buttonLink || section.buttonLink || '',
+          overlay: slide.overlay || 'medium',
+        }));
+      }
+    } catch {
+      // Existing sites may have a plain image URL in this field.
+    }
+  }
+
+  return [
+    {
+      id: 'hero-default',
+      mediaType: section.image && /\.(mp4|webm|ogg)$/i.test(section.image) ? 'video' : 'image',
+      src: section.image || '',
+      title: section.title || 'Build a better digital operation',
+      subtitle: section.subtitle || 'Enterprise CMS',
+      description: section.description || '',
+      buttonText: section.buttonText || '',
+      buttonLink: section.buttonLink || '',
+      overlay: 'medium',
+    },
+  ];
 }
 
 export default async function Homepage() {
@@ -45,42 +88,14 @@ export default async function Homepage() {
   const partnersSec = getSection(sections, 'PARTNERS');
   const blogsSec = getSection(sections, 'BLOGS');
   const ctaSec = getSection(sections, 'CTA');
+  const heroSlides = parseHeroSlides(heroSec);
 
   return (
     <div className="w-full text-[var(--pub-text)] bg-[var(--pub-bg)] min-h-screen flex flex-col font-sans">
       
       {/* 1. Hero Section */}
       {isSectionActive(sections, 'HERO') && (
-        <section className="relative min-h-[85vh] flex items-center justify-center py-20 px-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/20 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.08),transparent_50%)]" />
-          <div className="container mx-auto max-w-5xl text-center relative z-10 space-y-6 animate-fade-in">
-            {heroSec.subtitle && (
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wider text-[var(--pub-primary)] bg-[var(--pub-primary)]/10 uppercase border border-[var(--pub-primary)]/20">
-                {heroSec.subtitle}
-              </span>
-            )}
-            {heroSec.title && (
-              <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-100 tracking-tight leading-tight max-w-4xl mx-auto">
-                {heroSec.title}
-              </h1>
-            )}
-            {heroSec.description && (
-              <p className="text-sm sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
-                {heroSec.description}
-              </p>
-            )}
-            {heroSec.buttonText && heroSec.buttonLink && (
-              <div className="pt-4">
-                <Link 
-                  href={heroSec.buttonLink} 
-                  className="inline-flex items-center justify-center px-6 py-3 bg-[var(--pub-primary)] hover:opacity-90 text-white rounded-lg text-sm font-bold shadow-lg shadow-[var(--pub-primary)]/25 transition-all duration-300"
-                >
-                  {heroSec.buttonText}
-                </Link>
-              </div>
-            )}
-          </div>
-        </section>
+        <HeroCarousel slides={heroSlides} />
       )}
 
       {/* 2. Company Introduction (About) */}
@@ -249,28 +264,25 @@ export default async function Homepage() {
         </section>
       )}
 
-      {/* 6. Partners / Certifications */}
+      {/* 6. Partners / Affiliations */}
       {isSectionActive(sections, 'PARTNERS') && partners.length > 0 && (
-        <section className="py-16 px-4 bg-[var(--pub-surface)]/30 border-y border-slate-900/60">
-          <div className="container mx-auto max-w-5xl space-y-10">
-            <div className="text-center">
-              <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
-                {partnersSec.subtitle || 'Trust'}
+        <section className="overflow-hidden py-18 px-4 bg-[var(--pub-surface)]/30 border-y border-[color-mix(in_srgb,var(--pub-primary)_12%,transparent)]">
+          <div className="container mx-auto max-w-6xl space-y-10">
+            <div className="mx-auto max-w-2xl text-center">
+              <span className="block text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase">
+                {partnersSec.subtitle || 'Partners & Affiliations'}
               </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-100 mt-2 tracking-tight">
-                {partnersSec.title || 'Our Global Partners'}
+              <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-[var(--pub-text)] tracking-tight">
+                {partnersSec.title || 'Trusted by Customers, Partners, and Affiliates'}
               </h2>
+              {partnersSec.description && (
+                <p className="mt-3 text-sm leading-6 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)]">
+                  {partnersSec.description}
+                </p>
+              )}
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14">
-              {partners.map((partner) => (
-                <div key={partner.id} className="flex flex-col items-center group">
-                  <div className="h-10 flex items-center justify-center overflow-hidden grayscale group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-350">
-                    <img src={partner.logoUrl} alt={partner.name} className="max-h-full object-contain" />
-                  </div>
-                  <span className="text-[10px] font-semibold text-slate-500 mt-3">{partner.name}</span>
-                </div>
-              ))}
-            </div>
+
+            <PartnersCarousel partners={partners} />
           </div>
         </section>
       )}
@@ -291,7 +303,7 @@ export default async function Homepage() {
               </p>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {blogs.map((blog: any) => (
+              {(blogs as BlogWithCategory[]).map((blog) => (
                 <div 
                   key={blog.id} 
                   className="bg-[var(--pub-surface)]/20 border border-slate-900/60 rounded-xl overflow-hidden hover:-translate-y-1.5 transition-all duration-300 shadow-md flex flex-col justify-between"

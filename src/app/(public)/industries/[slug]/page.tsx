@@ -1,5 +1,6 @@
-import { notFound } from 'next/navigation';
+import { AlertTriangle, ArrowRight, BriefcaseBusiness, CheckCircle2, Factory } from 'lucide-react';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 
 interface Props {
@@ -13,9 +14,7 @@ export default async function IndustryDetailPage(context: Props) {
     where: { slug: slug.toLowerCase().trim() },
     include: {
       services: {
-        include: {
-          service: true,
-        },
+        include: { service: true },
       },
     },
   });
@@ -25,103 +24,103 @@ export default async function IndustryDetailPage(context: Props) {
   }
 
   return (
-    <>
-      {/* Industry Header Banner */}
-      <section className="ind-detail-hero">
-        <div className="container">
-          <div style={{ marginBottom: '16px' }}>
-            <span className="badge badge-primary">Industry Sector Vertical</span>
-          </div>
-          <h1 className="ind-detail-title">{industry.name}</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: '1.2rem', maxWidth: '700px' }}>
-            Specialized engineering and compliance answers tailored for the {industry.name} workspace.
+    <main className="bg-[var(--pub-bg)] text-[var(--pub-text)]">
+      <section className="relative overflow-hidden border-b border-[color-mix(in_srgb,var(--pub-primary)_12%,transparent)]">
+        <div className="absolute inset-0 bg-[linear-gradient(135deg,color-mix(in_srgb,var(--pub-primary)_16%,transparent),transparent_42%),linear-gradient(90deg,color-mix(in_srgb,var(--pub-secondary)_10%,transparent),transparent_60%)]" />
+        <div className="container relative mx-auto px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[color-mix(in_srgb,var(--pub-primary)_22%,transparent)] bg-[color-mix(in_srgb,var(--pub-surface)_88%,white)] px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] text-[var(--pub-primary)]">
+            <Factory className="h-4 w-4" aria-hidden="true" />
+            Industry Sector
+          </span>
+          <h1 className="mt-6 max-w-3xl text-4xl font-black tracking-tight text-[var(--pub-text)] sm:text-5xl lg:text-6xl">
+            {industry.name}
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)]">
+            Specialized services and practical solutions for the {industry.name} workspace.
           </p>
         </div>
       </section>
 
-      {/* Overview Block */}
-      <section className="section" style={{ padding: '80px 0' }}>
-        <div className="container">
-          <div className="ind-grid-2">
-            <div>
-              <h2 style={{ fontSize: '1.75rem', marginBottom: '20px', color: 'var(--text)' }}>Sector Overview</h2>
-              <div 
-                className="ind-rich-block"
-                dangerouslySetInnerHTML={{ __html: industry.overview }} 
+      <section className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+        <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
+          <article className="rounded-lg border border-[color-mix(in_srgb,var(--pub-primary)_14%,transparent)] bg-[var(--pub-surface)] p-6 shadow-sm sm:p-8">
+            <h2 className="text-2xl font-black tracking-tight text-[var(--pub-text)]">Sector Overview</h2>
+            <div
+              className="mt-5 text-base leading-8 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)] [&_a]:font-bold [&_a]:text-[var(--pub-primary)] [&_li]:mb-2 [&_ol]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:ml-5 [&_ul]:list-disc"
+              dangerouslySetInnerHTML={{ __html: industry.overview }}
+            />
+          </article>
+
+          <aside className="rounded-lg border border-[color-mix(in_srgb,var(--pub-primary)_14%,transparent)] bg-[var(--pub-surface)] p-6 shadow-sm lg:sticky lg:top-24 lg:self-start">
+            <h3 className="text-xl font-black text-[var(--pub-text)]">Need Assistance?</h3>
+            <p className="mt-3 text-sm leading-6 text-[color-mix(in_srgb,var(--pub-text)_64%,transparent)]">
+              Talk with our team about operations, compliance, or system improvements for {industry.name}.
+            </p>
+            <Link href="/contact" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[var(--pub-primary)] px-5 py-3 text-sm font-bold text-white transition hover:opacity-90">
+              Talk to a Specialist
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </aside>
+        </div>
+      </section>
+
+      <section className="bg-[color-mix(in_srgb,var(--pub-surface)_62%,var(--pub-bg))] py-16 lg:py-24">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid gap-5 lg:grid-cols-2">
+            <div className="rounded-lg border border-red-200 bg-[color-mix(in_srgb,#ef4444_7%,var(--pub-surface))] p-6 shadow-sm">
+              <h2 className="flex items-center gap-3 text-xl font-black text-red-600">
+                <AlertTriangle className="h-5 w-5" aria-hidden="true" />
+                Common Market Obstacles
+              </h2>
+              <div
+                className="mt-5 text-sm leading-7 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)] [&_li]:mb-2 [&_ol]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:ml-5 [&_ul]:list-disc"
+                dangerouslySetInnerHTML={{ __html: industry.challenges || '' }}
               />
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', justifySelf: 'center', justifyContent: 'center' }}>
-              <div style={{ padding: '32px', background: 'var(--surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--surface-border)' }}>
-                <h3 style={{ fontSize: '1.2rem', marginBottom: '12px' }}>⏱️ Need Assistance?</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '20px' }}>
-                  Our sales managers have certified experience in auditing operations, logistics compliance pipelines, and factory ERP integrations for {industry.name}.
+            <div className="rounded-lg border border-emerald-200 bg-[color-mix(in_srgb,#10b981_7%,var(--pub-surface))] p-6 shadow-sm">
+              <h2 className="flex items-center gap-3 text-xl font-black text-emerald-600">
+                <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
+                Integrated Solutions
+              </h2>
+              <div
+                className="mt-5 text-sm leading-7 text-[color-mix(in_srgb,var(--pub-text)_68%,transparent)] [&_li]:mb-2 [&_ol]:ml-5 [&_ol]:list-decimal [&_p]:mb-4 [&_ul]:ml-5 [&_ul]:list-disc"
+                dangerouslySetInnerHTML={{ __html: industry.solutions || '' }}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {industry.services.length > 0 && (
+        <section className="container mx-auto px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-[var(--pub-primary)]">Related services</span>
+            <h2 className="mt-3 text-3xl font-black tracking-tight text-[var(--pub-text)] sm:text-4xl">
+              Services for this sector
+            </h2>
+          </div>
+          <div className="grid gap-5 md:grid-cols-3">
+            {industry.services.map((item) => (
+              <Link
+                key={item.service.id}
+                href={`/services/${item.service.slug}`}
+                className="group rounded-lg border border-[color-mix(in_srgb,var(--pub-primary)_14%,transparent)] bg-[var(--pub-surface)] p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+              >
+                <BriefcaseBusiness className="h-9 w-9 text-[var(--pub-primary)]" aria-hidden="true" />
+                <h3 className="mt-5 text-lg font-black text-[var(--pub-text)]">{item.service.title}</h3>
+                <p className="mt-3 line-clamp-3 text-sm leading-6 text-[color-mix(in_srgb,var(--pub-text)_64%,transparent)]">
+                  {item.service.shortDescription}
                 </p>
-                <Link href="/contact" className="btn btn-primary" style={{ width: '100%' }}>
-                  Talk to a Specialist
-                </Link>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Challenges & Solutions */}
-      <section className="ind-problem-solution" style={{ padding: '80px 0' }}>
-        <div className="container">
-          <div className="grid grid-2">
-            <div className="ind-problem-card">
-              <h3 style={{ color: 'var(--danger)', fontSize: '1.35rem', marginBottom: '16px', display: 'flex', gap: '8px' }}>
-                <span>⚠️</span> Common Market Obstacles
-              </h3>
-              <div 
-                style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: '1.7' }}
-                dangerouslySetInnerHTML={{ __html: industry.challenges || '' }} 
-              />
-            </div>
-
-            <div className="ind-sol-card">
-              <h3 style={{ color: 'var(--success)', fontSize: '1.35rem', marginBottom: '16px', display: 'flex', gap: '8px' }}>
-                <span>✓</span> Our Integrated Solutions
-              </h3>
-              <div 
-                style={{ color: 'var(--text-muted)', fontSize: '1rem', lineHeight: '1.7' }}
-                dangerouslySetInnerHTML={{ __html: industry.solutions || '' }} 
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Related Services */}
-      {industry.services && industry.services.length > 0 && (
-        <section className="section" style={{ padding: '80px 0' }}>
-          <div className="container">
-            <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-              <h2>Integrated Services for this Sector</h2>
-              <p style={{ color: 'var(--text-muted)' }}>Proven solutions we deploy regularly to support this vertical.</p>
-            </div>
-
-            <div className="ind-related-grid">
-              {industry.services.map((is: any) => (
-                <div key={is.service.id} className="ind-related-card">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '2rem' }}>{is.service.icon || '💼'}</span>
-                    <span className="badge badge-success">Active</span>
-                  </div>
-                  <h3 style={{ fontSize: '1.25rem', color: 'var(--text)' }}>{is.service.title}</h3>
-                  <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineHeight: '1.5' }}>
-                    {is.service.shortDescription}
-                  </p>
-                  <Link href={`/services/${is.service.slug}`} className="btn btn-outline btn-sm" style={{ marginTop: 'auto' }}>
-                    Read Capability Detail &rarr;
-                  </Link>
-                </div>
-              ))}
-            </div>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[var(--pub-primary)]">
+                  Read capability
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
       )}
-    </>
+    </main>
   );
 }

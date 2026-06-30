@@ -14,8 +14,7 @@ import {
   BarChart2,
   Users,
   Eye,
-  EyeOff,
-  Image as ImageIcon
+  EyeOff
 } from 'lucide-react';
 import MediaPicker from '@/components/admin/MediaPicker';
 
@@ -32,6 +31,18 @@ interface HomepageSection {
   isActive: boolean;
 }
 
+interface HeroSlide {
+  id: string;
+  mediaType: 'image' | 'video';
+  src: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  buttonText: string;
+  buttonLink: string;
+  overlay: 'light' | 'medium' | 'dark';
+}
+
 interface StatCounter {
   id: string;
   label: string;
@@ -41,21 +52,57 @@ interface StatCounter {
   isActive: boolean;
 }
 
+const emptyHeroSlide = (): HeroSlide => ({
+  id: crypto.randomUUID(),
+  mediaType: 'image',
+  src: '',
+  title: '',
+  subtitle: '',
+  description: '',
+  buttonText: '',
+  buttonLink: '',
+  overlay: 'medium',
+});
+
+function parseHeroSlides(section: HomepageSection): HeroSlide[] {
+  if (section.image) {
+    try {
+      const parsed = JSON.parse(section.image);
+      if (Array.isArray(parsed)) {
+        return parsed.map((slide, index) => ({
+          id: slide.id || `hero-${index}`,
+          mediaType: slide.mediaType === 'video' ? 'video' : 'image',
+          src: slide.src || '',
+          title: slide.title || '',
+          subtitle: slide.subtitle || '',
+          description: slide.description || '',
+          buttonText: slide.buttonText || '',
+          buttonLink: slide.buttonLink || '',
+          overlay: slide.overlay === 'light' || slide.overlay === 'dark' ? slide.overlay : 'medium',
+        }));
+      }
+    } catch {
+      // Existing values may be plain image URLs.
+    }
+  }
+
+  return [{
+    id: 'hero-default',
+    mediaType: section.image && /\.(mp4|webm|ogg)$/i.test(section.image) ? 'video' : 'image',
+    src: section.image || '',
+    title: section.title || '',
+    subtitle: section.subtitle || '',
+    description: section.description || '',
+    buttonText: section.buttonText || '',
+    buttonLink: section.buttonLink || '',
+    overlay: 'medium',
+  }];
+}
+
 interface Partner {
   id: string;
   name: string;
   logoUrl: string;
-  order: number;
-  isActive: boolean;
-}
-
-interface Testimonial {
-  id: string;
-  clientName: string;
-  clientDesignation: string | null;
-  companyName: string | null;
-  feedback: string;
-  image: string | null;
   order: number;
   isActive: boolean;
 }
@@ -85,9 +132,32 @@ export default function HomepageBuilderPage() {
   // Media Picker states
   const [isPartnerPickerOpen, setIsPartnerPickerOpen] = useState(false);
   const [isSectionPickerOpen, setIsSectionPickerOpen] = useState(false);
+  const [heroSlideMediaIndex, setHeroSlideMediaIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    fetchHomepageData();
+    let isMounted = true;
+
+    fetch('/api/admin/homepage')
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load homepage elements');
+        return res.json();
+      })
+      .then((data) => {
+        if (!isMounted) return;
+        setSections(data.sections || []);
+        setStats(data.stats || []);
+        setPartners(data.partners || []);
+      })
+      .catch((err: unknown) => {
+        if (isMounted) toast.error(err instanceof Error ? err.message : 'Failed to fetch homepage data');
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const fetchHomepageData = async () => {
@@ -99,8 +169,8 @@ export default function HomepageBuilderPage() {
       setSections(data.sections || []);
       setStats(data.stats || []);
       setPartners(data.partners || []);
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to fetch homepage data');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to fetch homepage data');
     } finally {
       setLoading(false);
     }
@@ -113,7 +183,7 @@ export default function HomepageBuilderPage() {
     setSubmitting(true);
 
     try {
-      const res = await fetch(`/api/admin/homepage/sections`, {
+      const res = await fetch('/api/admin/homepage', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(editingSection),
@@ -123,8 +193,8 @@ export default function HomepageBuilderPage() {
       toast.success('Section configured successfully!');
       setEditingSection(null);
       fetchHomepageData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to save section');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save section');
     } finally {
       setSubmitting(false);
     }
@@ -134,7 +204,7 @@ export default function HomepageBuilderPage() {
   const handleSectionToggle = async (section: HomepageSection) => {
     const nextStatus = !section.isActive;
     try {
-      const res = await fetch(`/api/admin/homepage/sections`, {
+      const res = await fetch('/api/admin/homepage', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...section, isActive: nextStatus }),
@@ -145,8 +215,8 @@ export default function HomepageBuilderPage() {
       setSections(
         sections.map((s) => (s.id === section.id ? { ...s, isActive: nextStatus } : s))
       );
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to toggle status');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to toggle status');
     }
   };
 
@@ -185,8 +255,8 @@ export default function HomepageBuilderPage() {
       setStatLabel('');
       setStatValue('');
       fetchHomepageData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to save stat');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save stat');
     } finally {
       setSubmitting(false);
     }
@@ -200,8 +270,8 @@ export default function HomepageBuilderPage() {
       if (!res.ok) throw new Error('Failed to delete stat counter');
       toast.success('Stat counter deleted');
       fetchHomepageData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete stat');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete stat');
     }
   };
 
@@ -229,8 +299,8 @@ export default function HomepageBuilderPage() {
       setPartnerName('');
       setPartnerLogo('');
       fetchHomepageData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to save partner logo');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to save partner logo');
     } finally {
       setSubmitting(false);
     }
@@ -244,9 +314,41 @@ export default function HomepageBuilderPage() {
       if (!res.ok) throw new Error('Failed to delete partner logo');
       toast.success('Partner logo deleted');
       fetchHomepageData();
-    } catch (err: any) {
-      toast.error(err.message || 'Failed to delete partner logo');
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete partner logo');
     }
+  };
+
+  const heroSlides = editingSection?.sectionKey === 'HERO' ? parseHeroSlides(editingSection) : [];
+
+  const setHeroSlides = (slides: HeroSlide[]) => {
+    if (!editingSection) return;
+    const firstSlide = slides[0];
+    setEditingSection({
+      ...editingSection,
+      title: firstSlide?.title || editingSection.title,
+      subtitle: firstSlide?.subtitle || editingSection.subtitle,
+      description: firstSlide?.description || editingSection.description,
+      buttonText: firstSlide?.buttonText || editingSection.buttonText,
+      buttonLink: firstSlide?.buttonLink || editingSection.buttonLink,
+      image: JSON.stringify(slides),
+    });
+  };
+
+  const updateHeroSlide = <K extends keyof HeroSlide>(index: number, field: K, value: HeroSlide[K]) => {
+    const nextSlides = heroSlides.map((slide, slideIndex) => (
+      slideIndex === index ? { ...slide, [field]: value } : slide
+    ));
+    setHeroSlides(nextSlides);
+  };
+
+  const addHeroSlide = () => {
+    setHeroSlides([...heroSlides, emptyHeroSlide()]);
+  };
+
+  const removeHeroSlide = (index: number) => {
+    const nextSlides = heroSlides.filter((_, slideIndex) => slideIndex !== index);
+    setHeroSlides(nextSlides.length > 0 ? nextSlides : [emptyHeroSlide()]);
   };
 
   return (
@@ -624,6 +726,117 @@ export default function HomepageBuilderPage() {
                         </div>
                       </div>
 
+                      {editingSection.sectionKey === 'HERO' && (
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-4">
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <h3 className="text-sm font-bold text-slate-900">Hero Carousel Slides</h3>
+                              <p className="text-xs text-slate-500 mt-1">Add images or videos with editable overlay text.</p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={addHeroSlide}
+                              className="admin-button-secondary min-h-9 px-3 text-xs"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                              Add Slide
+                            </button>
+                          </div>
+
+                          <div className="space-y-4">
+                            {heroSlides.map((slide, index) => (
+                              <div key={slide.id || index} className="rounded-lg border border-slate-200 bg-white p-4 space-y-4">
+                                <div className="flex items-center justify-between gap-3">
+                                  <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Slide {index + 1}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => removeHeroSlide(index)}
+                                    className="admin-button-danger min-h-8 px-2 py-1"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                    Remove
+                                  </button>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                  <div className="flex flex-col gap-1.5">
+                                    <label className="text-xs font-semibold text-slate-700">Media Type</label>
+                                    <select
+                                      className="admin-field"
+                                      value={slide.mediaType}
+                                      onChange={(e) => updateHeroSlide(index, 'mediaType', e.target.value as HeroSlide['mediaType'])}
+                                    >
+                                      <option value="image">Image</option>
+                                      <option value="video">Video</option>
+                                    </select>
+                                  </div>
+
+                                  <div className="flex flex-col gap-1.5 sm:col-span-2">
+                                    <label className="text-xs font-semibold text-slate-700">Media URL</label>
+                                    <div className="flex gap-2">
+                                      <input
+                                        type="text"
+                                        className="admin-field"
+                                        value={slide.src}
+                                        onChange={(e) => updateHeroSlide(index, 'src', e.target.value)}
+                                        placeholder={slide.mediaType === 'video' ? '/uploads/hero-video.mp4' : '/uploads/hero.jpg'}
+                                      />
+                                      <button
+                                        type="button"
+                                        onClick={() => setHeroSlideMediaIndex(index)}
+                                        className="admin-button-secondary min-h-10 px-3 text-xs"
+                                      >
+                                        Browse
+                                      </button>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                  <div className="flex flex-col gap-1.5">
+                                    <label className="text-xs font-semibold text-slate-700">Title</label>
+                                    <input className="admin-field" value={slide.title} onChange={(e) => updateHeroSlide(index, 'title', e.target.value)} />
+                                  </div>
+                                  <div className="flex flex-col gap-1.5">
+                                    <label className="text-xs font-semibold text-slate-700">Subtitle</label>
+                                    <input className="admin-field" value={slide.subtitle} onChange={(e) => updateHeroSlide(index, 'subtitle', e.target.value)} />
+                                  </div>
+                                </div>
+
+                                <div className="flex flex-col gap-1.5">
+                                  <label className="text-xs font-semibold text-slate-700">Overlay Description</label>
+                                  <textarea className="admin-field min-h-[80px]" value={slide.description} onChange={(e) => updateHeroSlide(index, 'description', e.target.value)} />
+                                </div>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                  <div className="flex flex-col gap-1.5">
+                                    <label className="text-xs font-semibold text-slate-700">Button Label</label>
+                                    <input className="admin-field" value={slide.buttonText} onChange={(e) => updateHeroSlide(index, 'buttonText', e.target.value)} />
+                                  </div>
+                                  <div className="flex flex-col gap-1.5">
+                                    <label className="text-xs font-semibold text-slate-700">Button Link</label>
+                                    <input className="admin-field" value={slide.buttonLink} onChange={(e) => updateHeroSlide(index, 'buttonLink', e.target.value)} />
+                                  </div>
+                                  <div className="flex flex-col gap-1.5">
+                                    <label className="text-xs font-semibold text-slate-700">Overlay Strength</label>
+                                    <select
+                                      className="admin-field"
+                                      value={slide.overlay}
+                                      onChange={(e) => updateHeroSlide(index, 'overlay', e.target.value as HeroSlide['overlay'])}
+                                    >
+                                      <option value="light">Light</option>
+                                      <option value="medium">Medium</option>
+                                      <option value="dark">Dark</option>
+                                    </select>
+                                  </div>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {editingSection.sectionKey !== 'HERO' && (
                       <div className="flex flex-col gap-1.5">
                         <label className="text-xs font-semibold text-slate-700">Section Image Path / URL</label>
                         <div className="flex gap-2">
@@ -643,6 +856,7 @@ export default function HomepageBuilderPage() {
                           </button>
                         </div>
                       </div>
+                      )}
 
                       {/* Modal Footer Actions */}
                       <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
@@ -683,6 +897,13 @@ export default function HomepageBuilderPage() {
         <MediaPicker 
           onSelect={(url) => setEditingSection({ ...editingSection, image: url })} 
           onClose={() => setIsSectionPickerOpen(false)} 
+        />
+      )}
+
+      {heroSlideMediaIndex !== null && editingSection && (
+        <MediaPicker
+          onSelect={(url) => updateHeroSlide(heroSlideMediaIndex, 'src', url)}
+          onClose={() => setHeroSlideMediaIndex(null)}
         />
       )}
     </div>
