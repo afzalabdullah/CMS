@@ -42,16 +42,21 @@ export default async function PublicLayout({
     <>
       <style dangerouslySetInnerHTML={{ __html: `
         :root {
-          --primary: ${primary};
-          --secondary: ${secondary};
-          --background: ${background};
-          --surface: ${surface};
-          --text: ${text};
+          --pub-primary: ${primary};
+          --pub-secondary: ${secondary};
+          --pub-bg: ${background};
+          --pub-surface: ${surface};
+          --pub-text: ${text};
         }
       `}} />
-      <Header menus={structuredMenus} companyName={settings.companyName} />
-      <main>{children}</main>
-      <Footer settings={settings} />
+      <div 
+        style={{ backgroundColor: 'var(--pub-bg)', color: 'var(--pub-text)' }}
+        className="min-h-screen flex flex-col font-sans"
+      >
+        <Header menus={structuredMenus} companyName={settings.companyName} />
+        <main className="flex-1">{children}</main>
+        <Footer settings={settings} />
+      </div>
     </>
   );
 }

@@ -38,38 +38,47 @@ export default async function CustomDynamicPage(context: Props) {
   }
 
   return (
-    <>
+    <div className="w-full text-[var(--pub-text)] bg-[var(--pub-bg)] min-h-screen">
       {/* Hero */}
       <section 
-        className="custom-page-hero"
+        className="relative py-20 px-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/20 bg-cover bg-center overflow-hidden"
         style={
           page.bannerImage 
             ? { backgroundImage: `linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(17, 24, 39, 0.98) 100%), url(${page.bannerImage})` } 
             : {}
         }
       >
-        <div className="container">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.06),transparent_50%)]" />
+        <div className="container mx-auto max-w-4xl text-center relative z-10 space-y-4">
           {page.status === 'DRAFT' && (
-            <span className="badge badge-warning" style={{ marginBottom: '16px' }}>Draft Preview</span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-500 text-[10px] font-bold tracking-wider uppercase mb-2">
+              Draft Preview
+            </span>
           )}
-          <h1 className="custom-page-title">{page.title}</h1>
-          {page.seoDescription && <p className="custom-page-desc">{page.seoDescription}</p>}
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-100 tracking-tight leading-tight">
+            {page.title}
+          </h1>
+          {page.seoDescription && (
+            <p className="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
+              {page.seoDescription}
+            </p>
+          )}
         </div>
       </section>
 
       {/* Main Content */}
-      <section className="section" style={{ padding: '80px 0' }}>
-        <div className="container">
+      <section className="py-20 px-4">
+        <div className="container mx-auto max-w-4xl">
           {blocks ? (
             <BlockRenderer blocks={blocks} />
           ) : (
             <div 
-              className="custom-page-rich-body"
+              className="prose prose-invert max-w-none leading-relaxed text-sm text-slate-300 whitespace-pre-wrap"
               dangerouslySetInnerHTML={{ __html: page.content }}
             />
           )}
         </div>
       </section>
-    </>
+    </div>
   );
 }

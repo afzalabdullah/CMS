@@ -32,10 +32,10 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
 
   const getShadowStyle = (shadow: string) => {
     switch (shadow) {
-      case 'sm': return '0 1px 3px rgba(0,0,0,0.2)';
-      case 'md': return '0 4px 6px rgba(0,0,0,0.3)';
-      case 'lg': return '0 10px 15px rgba(0,0,0,0.4)';
-      case 'glow': return '0 0 20px rgba(59, 130, 246, 0.4)';
+      case 'sm': return '0 1px 3px rgba(0,0,0,0.1)';
+      case 'md': return '0 4px 6px rgba(0,0,0,0.15)';
+      case 'lg': return '0 10px 15px rgba(0,0,0,0.2)';
+      case 'glow': return '0 0 20px rgba(99, 102, 241, 0.25)';
       default: return 'none';
     }
   };
@@ -50,7 +50,7 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div className="flex flex-col gap-5 w-full">
       {blocks.map((block) => {
         const hasAction = block.action.type !== 'NONE';
         const itemStyles: React.CSSProperties = {
@@ -62,10 +62,6 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
           backgroundColor: block.styles.backgroundColor,
           color: block.styles.textColor,
           boxShadow: getShadowStyle(block.styles.shadow),
-          borderRadius: '8px',
-          paddingLeft: '24px',
-          paddingRight: '24px',
-          transition: 'all 0.2s ease',
           cursor: hasAction ? 'pointer' : 'default',
         };
 
@@ -75,30 +71,38 @@ export default function BlockRenderer({ blocks }: { blocks: Block[] }) {
           <div 
             key={block.id}
             style={itemStyles}
-            className={hoverClass}
+            className={`rounded-xl px-6 transition-all duration-300 ${hoverClass}`}
             onClick={() => hasAction && handleBlockClick(block)}
           >
             {block.type === 'TEXT' && (
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 700, margin: 0 }}>{block.content}</h2>
+              <div 
+                className="prose prose-slate max-w-none text-left"
+                dangerouslySetInnerHTML={{ __html: block.content }}
+              />
             )}
 
             {block.type === 'CONTAINER' && (
-              <div style={{ fontSize: '1.1rem', lineHeight: '1.7', whiteSpace: 'pre-wrap' }}>{block.content}</div>
+              <div 
+                className="text-sm leading-relaxed whitespace-pre-wrap text-left"
+                dangerouslySetInnerHTML={{ __html: block.content }}
+              />
             )}
 
             {block.type === 'IMAGE' && (
               <img 
                 src={block.content} 
-                alt="CMS block" 
-                style={{ maxWidth: '100%', height: 'auto', borderRadius: '6px', display: 'block', margin: block.styles.textAlign === 'center' ? '0 auto' : '' }} 
+                alt="CMS visual block element" 
+                className={`max-w-full h-auto rounded-lg shadow-sm border border-slate-900/10 block ${
+                  block.styles.textAlign === 'center' ? 'mx-auto' : block.styles.textAlign === 'right' ? 'ml-auto' : 'mr-auto'
+                }`}
               />
             )}
 
             {block.type === 'BUTTON' && (
               <button 
                 type="button" 
-                className="btn btn-primary"
-                style={{ pointerEvents: 'none', margin: block.styles.textAlign === 'center' ? '0 auto' : '' }}
+                className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold transition-all shadow-md pointer-events-none"
+                style={{ margin: block.styles.textAlign === 'center' ? '0 auto' : block.styles.textAlign === 'right' ? '0 0 0 auto' : '0 auto 0 0', display: 'block' }}
               >
                 {block.content}
               </button>

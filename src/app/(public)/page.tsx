@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import styles from './homepage.module.css';
 
 // Active section helper
 function isSectionActive(sections: any[], key: string): boolean {
@@ -48,45 +47,73 @@ export default async function Homepage() {
   const ctaSec = getSection(sections, 'CTA');
 
   return (
-    <div className={styles.pageWrapper}>
+    <div className="w-full text-[var(--pub-text)] bg-[var(--pub-bg)] min-h-screen flex flex-col font-sans">
+      
       {/* 1. Hero Section */}
       {isSectionActive(sections, 'HERO') && (
-        <section className={styles.hero}>
-          <div className="container">
-            <div className={styles.heroContent}>
-              {heroSec.subtitle && <span className={styles.heroSubtitle}>{heroSec.subtitle}</span>}
-              {heroSec.title && <h1 className={styles.heroTitle}>{heroSec.title}</h1>}
-              {heroSec.description && <p className={styles.heroDesc}>{heroSec.description}</p>}
-              {heroSec.buttonText && heroSec.buttonLink && (
-                <Link href={heroSec.buttonLink} className="btn btn-primary btn-lg">
+        <section className="relative min-h-[85vh] flex items-center justify-center py-20 px-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950/20 overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.08),transparent_50%)]" />
+          <div className="container mx-auto max-w-5xl text-center relative z-10 space-y-6 animate-fade-in">
+            {heroSec.subtitle && (
+              <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold tracking-wider text-[var(--pub-primary)] bg-[var(--pub-primary)]/10 uppercase border border-[var(--pub-primary)]/20">
+                {heroSec.subtitle}
+              </span>
+            )}
+            {heroSec.title && (
+              <h1 className="text-4xl sm:text-6xl font-extrabold text-slate-100 tracking-tight leading-tight max-w-4xl mx-auto">
+                {heroSec.title}
+              </h1>
+            )}
+            {heroSec.description && (
+              <p className="text-sm sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+                {heroSec.description}
+              </p>
+            )}
+            {heroSec.buttonText && heroSec.buttonLink && (
+              <div className="pt-4">
+                <Link 
+                  href={heroSec.buttonLink} 
+                  className="inline-flex items-center justify-center px-6 py-3 bg-[var(--pub-primary)] hover:opacity-90 text-white rounded-lg text-sm font-bold shadow-lg shadow-[var(--pub-primary)]/25 transition-all duration-300"
+                >
                   {heroSec.buttonText}
                 </Link>
-              )}
-            </div>
+              </div>
+            )}
           </div>
         </section>
       )}
 
       {/* 2. Company Introduction (About) */}
       {isSectionActive(sections, 'ABOUT') && (
-        <section className={`${styles.section} ${styles.sectionAlt}`}>
-          <div className="container">
-            <div className={styles.aboutGrid}>
-              <div className={styles.aboutText}>
-                <span className={styles.sectionSubtitle}>{aboutSec.subtitle || 'Company Overview'}</span>
-                <h2 className={styles.sectionTitle}>{aboutSec.title || 'About Our Enterprise'}</h2>
-                <p className={styles.sectionDesc}>{aboutSec.description}</p>
+        <section className="py-20 px-4 bg-[var(--pub-surface)]/30 border-y border-slate-900/60">
+          <div className="container mx-auto max-w-5xl">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+              <div className="space-y-5 animate-slide-up">
+                <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
+                  {aboutSec.subtitle || 'Company Overview'}
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+                  {aboutSec.title || 'About Our Enterprise'}
+                </h2>
+                <p className="text-sm text-slate-400 leading-relaxed font-medium">
+                  {aboutSec.description}
+                </p>
                 {aboutSec.buttonText && aboutSec.buttonLink && (
-                  <Link href={aboutSec.buttonLink} className="btn btn-outline" style={{ alignSelf: 'flex-start' }}>
-                    {aboutSec.buttonText}
-                  </Link>
+                  <div className="pt-2">
+                    <Link 
+                      href={aboutSec.buttonLink} 
+                      className="inline-flex items-center justify-center px-5 py-2.5 bg-transparent border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-slate-100 rounded-lg text-xs font-bold transition-all duration-200"
+                    >
+                      {aboutSec.buttonText}
+                    </Link>
+                  </div>
                 )}
               </div>
-              <div className={styles.aboutImageWrapper}>
+              <div className="w-full aspect-[4/3] rounded-xl overflow-hidden bg-slate-900/60 border border-slate-800 shadow-xl relative animate-fade-in">
                 {aboutSec.image ? (
-                  <img src={aboutSec.image} alt={aboutSec.title || 'About us'} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                  <img src={aboutSec.image} alt={aboutSec.title || 'About us'} className="w-full h-full object-cover" />
                 ) : (
-                  <div className={styles.placeholderImg}>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-xs">
                     📷 <em>Company Profile Image</em>
                   </div>
                 )}
@@ -98,18 +125,33 @@ export default async function Homepage() {
 
       {/* 3. Stats Section */}
       {isSectionActive(sections, 'STATS') && stats.length > 0 && (
-        <section className={styles.section}>
-          <div className="container">
-            <div className={styles.sectionHeader}>
-              {statsSec.subtitle && <span className={styles.sectionSubtitle}>{statsSec.subtitle}</span>}
-              {statsSec.title && <h2 className={styles.sectionTitle}>{statsSec.title}</h2>}
-              {statsSec.description && <p className={styles.sectionDesc}>{statsSec.description}</p>}
+        <section className="py-20 px-4 bg-slate-950/20">
+          <div className="container mx-auto max-w-5xl space-y-12">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              {statsSec.subtitle && (
+                <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
+                  {statsSec.subtitle}
+                </span>
+              )}
+              {statsSec.title && (
+                <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+                  {statsSec.title}
+                </h2>
+              )}
+              {statsSec.description && (
+                <p className="text-sm text-slate-400 leading-relaxed font-medium">
+                  {statsSec.description}
+                </p>
+              )}
             </div>
-            <div className={styles.statsGrid}>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
               {stats.map((stat) => (
-                <div key={stat.id} className={styles.statCard}>
-                  <div className={styles.statValue}>{stat.value}</div>
-                  <div className={styles.statLabel}>{stat.label}</div>
+                <div 
+                  key={stat.id} 
+                  className="bg-[var(--pub-surface)]/20 border border-slate-900/60 rounded-xl p-6 text-center space-y-2 hover:-translate-y-1 transition-all duration-300 shadow-sm"
+                >
+                  <div className="text-3xl font-black text-[var(--pub-primary)] tracking-tight">{stat.value}</div>
+                  <div className="text-xs font-semibold text-slate-400">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -119,30 +161,45 @@ export default async function Homepage() {
 
       {/* 4. Services Section */}
       {isSectionActive(sections, 'SERVICES') && services.length > 0 && (
-        <section className={`${styles.section} ${styles.sectionAlt}`}>
-          <div className="container">
-            <div className={styles.sectionHeader}>
-              <span className={styles.sectionSubtitle}>{servicesSec.subtitle || 'What We Offer'}</span>
-              <h2 className={styles.sectionTitle}>{servicesSec.title || 'Our Services Overview'}</h2>
-              <p className={styles.sectionDesc}>{servicesSec.description}</p>
+        <section className="py-20 px-4 bg-[var(--pub-surface)]/30 border-y border-slate-900/60">
+          <div className="container mx-auto max-w-5xl space-y-12">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
+                {servicesSec.subtitle || 'What We Offer'}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+                {servicesSec.title || 'Our Services Overview'}
+              </h2>
+              <p className="text-sm text-slate-400 leading-relaxed font-medium">
+                {servicesSec.description}
+              </p>
             </div>
-            <div className={styles.cardGrid}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {services.map((service) => (
-                <div key={service.id} className={styles.card}>
-                  <div className={styles.cardBody}>
-                    <div style={{ fontSize: '2rem' }}>{service.icon || '💼'}</div>
-                    <h3 className={styles.cardTitle}>{service.title}</h3>
-                    <p className={styles.cardDesc}>{service.shortDescription}</p>
-                    <Link href={`/services/${service.slug}`} className={styles.cardLink}>
-                      Learn More ➔
-                    </Link>
+                <div 
+                  key={service.id} 
+                  className="bg-[var(--pub-surface)]/30 border border-slate-900/60 rounded-xl p-6 hover:-translate-y-1.5 transition-all duration-300 shadow-md flex flex-col justify-between"
+                >
+                  <div className="space-y-4">
+                    <div className="text-3xl text-[var(--pub-primary)]">{service.icon || '💼'}</div>
+                    <h3 className="text-lg font-bold text-slate-100">{service.title}</h3>
+                    <p className="text-xs text-slate-400 leading-relaxed font-medium">{service.shortDescription}</p>
                   </div>
+                  <Link 
+                    href={`/services/${service.slug}`} 
+                    className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-[var(--pub-primary)] hover:opacity-85 transition-opacity"
+                  >
+                    Learn More ➔
+                  </Link>
                 </div>
               ))}
             </div>
             {servicesSec.buttonText && servicesSec.buttonLink && (
-              <div style={{ textAlign: 'center', marginTop: '48px' }}>
-                <Link href={servicesSec.buttonLink} className="btn btn-outline">
+              <div className="text-center pt-4">
+                <Link 
+                  href={servicesSec.buttonLink} 
+                  className="inline-flex items-center justify-center px-5 py-2.5 bg-transparent border border-slate-700 hover:border-slate-500 text-slate-300 hover:text-slate-100 rounded-lg text-xs font-bold transition-all duration-200"
+                >
                   {servicesSec.buttonText}
                 </Link>
               </div>
@@ -153,26 +210,38 @@ export default async function Homepage() {
 
       {/* 5. Industries Section */}
       {isSectionActive(sections, 'INDUSTRIES') && industries.length > 0 && (
-        <section className={styles.section}>
-          <div className="container">
-            <div className={styles.sectionHeader}>
-              <span className={styles.sectionSubtitle}>{industriesSec.subtitle || 'Sectors'}</span>
-              <h2 className={styles.sectionTitle}>{industriesSec.title || 'Industries We Serve'}</h2>
-              <p className={styles.sectionDesc}>{industriesSec.description}</p>
+        <section className="py-20 px-4 bg-slate-950/10">
+          <div className="container mx-auto max-w-5xl space-y-12">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
+                {industriesSec.subtitle || 'Sectors'}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+                {industriesSec.title || 'Industries We Serve'}
+              </h2>
+              <p className="text-sm text-slate-400 leading-relaxed font-medium">
+                {industriesSec.description}
+              </p>
             </div>
-            <div className={styles.cardGrid}>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {industries.map((industry) => (
-                <div key={industry.id} className={styles.card}>
-                  <div className={styles.cardBody}>
-                    <h3 className={styles.cardTitle}>{industry.name}</h3>
-                    <p className={styles.cardDesc}>
-                      {industry.overview.substring(0, 150)}
-                      {industry.overview.length > 150 ? '...' : ''}
+                <div 
+                  key={industry.id} 
+                  className="bg-[var(--pub-surface)]/20 border border-slate-900/40 rounded-xl p-6 hover:-translate-y-1.5 transition-all duration-300 shadow-md flex flex-col justify-between"
+                >
+                  <div className="space-y-3">
+                    <h3 className="text-lg font-bold text-slate-100">{industry.name}</h3>
+                    <p className="text-xs text-slate-400 leading-relaxed font-medium">
+                      {industry.overview.substring(0, 140)}
+                      {industry.overview.length > 140 ? '...' : ''}
                     </p>
-                    <Link href={`/industries/${industry.slug}`} className={styles.cardLink}>
-                      Explore Solutions ➔
-                    </Link>
                   </div>
+                  <Link 
+                    href={`/industries/${industry.slug}`} 
+                    className="mt-6 inline-flex items-center gap-1 text-xs font-bold text-[var(--pub-primary)] hover:opacity-85 transition-opacity"
+                  >
+                    Explore Solutions ➔
+                  </Link>
                 </div>
               ))}
             </div>
@@ -182,17 +251,23 @@ export default async function Homepage() {
 
       {/* 6. Partners / Certifications */}
       {isSectionActive(sections, 'PARTNERS') && partners.length > 0 && (
-        <section className={`${styles.section} ${styles.sectionAlt}`}>
-          <div className="container">
-            <div className={styles.sectionHeader} style={{ marginBottom: '40px' }}>
-              <span className={styles.sectionSubtitle}>{partnersSec.subtitle || 'Trust'}</span>
-              <h2 className={styles.sectionTitle}>{partnersSec.title || 'Our Global Partners'}</h2>
+        <section className="py-16 px-4 bg-[var(--pub-surface)]/30 border-y border-slate-900/60">
+          <div className="container mx-auto max-w-5xl space-y-10">
+            <div className="text-center">
+              <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
+                {partnersSec.subtitle || 'Trust'}
+              </span>
+              <h2 className="text-xl sm:text-2xl font-extrabold text-slate-100 mt-2 tracking-tight">
+                {partnersSec.title || 'Our Global Partners'}
+              </h2>
             </div>
-            <div className={styles.partnersContainer}>
+            <div className="flex flex-wrap items-center justify-center gap-8 md:gap-14">
               {partners.map((partner) => (
-                <div key={partner.id} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                  <img src={partner.logoUrl} alt={partner.name} className={styles.partnerLogo} />
-                  <span style={{ fontSize: '0.8rem', color: 'var(--text-dim)', marginTop: '8px' }}>{partner.name}</span>
+                <div key={partner.id} className="flex flex-col items-center group">
+                  <div className="h-10 flex items-center justify-center overflow-hidden grayscale group-hover:grayscale-0 opacity-70 group-hover:opacity-100 transition-all duration-350">
+                    <img src={partner.logoUrl} alt={partner.name} className="max-h-full object-contain" />
+                  </div>
+                  <span className="text-[10px] font-semibold text-slate-500 mt-3">{partner.name}</span>
                 </div>
               ))}
             </div>
@@ -202,32 +277,48 @@ export default async function Homepage() {
 
       {/* 7. Latest Blogs & News */}
       {isSectionActive(sections, 'BLOGS') && blogs.length > 0 && (
-        <section className={styles.section}>
-          <div className="container">
-            <div className={styles.sectionHeader}>
-              <span className={styles.sectionSubtitle}>{blogsSec.subtitle || 'Insights'}</span>
-              <h2 className={styles.sectionTitle}>{blogsSec.title || 'Latest Blogs & News'}</h2>
-              <p className={styles.sectionDesc}>{blogsSec.description}</p>
+        <section className="py-20 px-4 bg-slate-950/10">
+          <div className="container mx-auto max-w-5xl space-y-12">
+            <div className="text-center space-y-3 max-w-2xl mx-auto">
+              <span className="text-xs font-extrabold tracking-widest text-[var(--pub-primary)] uppercase block">
+                {blogsSec.subtitle || 'Insights'}
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-100 tracking-tight">
+                {blogsSec.title || 'Latest Blogs & News'}
+              </h2>
+              <p className="text-sm text-slate-400 leading-relaxed font-medium">
+                {blogsSec.description}
+              </p>
             </div>
-            <div className={styles.blogGrid}>
-              {blogs.map((blog) => (
-                <div key={blog.id} className={styles.blogCard}>
-                  {blog.featuredImage ? (
-                    <img src={blog.featuredImage} alt={blog.title} style={{ width: '100%', height: '200px', objectFit: 'cover' }} />
-                  ) : (
-                    <div style={{ height: '200px', background: 'var(--surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-dim)' }}>
-                      📰 <em>Blog Featured Image</em>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {blogs.map((blog: any) => (
+                <div 
+                  key={blog.id} 
+                  className="bg-[var(--pub-surface)]/20 border border-slate-900/60 rounded-xl overflow-hidden hover:-translate-y-1.5 transition-all duration-300 shadow-md flex flex-col justify-between"
+                >
+                  <div className="w-full h-44 bg-slate-900/40 relative">
+                    {blog.featuredImage ? (
+                      <img src={blog.featuredImage} alt={blog.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-500 text-[10px] uppercase font-bold tracking-wider">
+                        📰 <em>Featured Image</em>
+                      </div>
+                    )}
+                  </div>
+                  <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        <span>{blog.category.name}</span>
+                        <span>&bull;</span>
+                        <span>{new Date(blog.publishDate).toLocaleDateString()}</span>
+                      </div>
+                      <h3 className="text-sm font-bold text-slate-100 line-clamp-2 leading-snug">{blog.title}</h3>
+                      <p className="text-[11px] text-slate-400 leading-relaxed line-clamp-3 font-medium">{blog.shortDescription}</p>
                     </div>
-                  )}
-                  <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <div className={styles.blogMeta}>
-                      <span>{blog.category.name}</span>
-                      <span>•</span>
-                      <span>{new Date(blog.publishDate).toLocaleDateString()}</span>
-                    </div>
-                    <h3 style={{ fontSize: '1.25rem', color: 'var(--text)' }}>{blog.title}</h3>
-                    <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', lineContent: '1.5' }}>{blog.shortDescription}</p>
-                    <Link href={`/blogs/${blog.slug}`} className={styles.cardLink}>
+                    <Link 
+                      href={`/blogs/${blog.slug}`} 
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--pub-primary)] hover:opacity-85 transition-opacity pt-2"
+                    >
                       Read Article ➔
                     </Link>
                   </div>
@@ -240,26 +331,28 @@ export default async function Homepage() {
 
       {/* 8. Call to Action */}
       {isSectionActive(sections, 'CTA') && (
-        <section className={styles.ctaSection}>
-          <div className="container">
-            <div className={styles.ctaContainer}>
-              <span className={styles.sectionSubtitle} style={{ color: 'var(--secondary)' }}>
-                {ctaSec.subtitle || 'Partner With Us'}
-              </span>
-              <h2 className={styles.sectionTitle} style={{ fontSize: '2.5rem' }}>
-                {ctaSec.title || 'Let\'s Build Something Exceptional'}
-              </h2>
-              <p className={styles.sectionDesc} style={{ color: 'rgba(255,255,255,0.7)' }}>
-                {ctaSec.description}
-              </p>
-              {ctaSec.buttonText && ctaSec.buttonLink && (
-                <div style={{ marginTop: '16px' }}>
-                  <Link href={ctaSec.buttonLink} className="btn btn-secondary btn-lg">
-                    {ctaSec.buttonText}
-                  </Link>
-                </div>
-              )}
-            </div>
+        <section className="py-20 px-4 bg-gradient-to-br from-indigo-950/20 via-slate-900 to-slate-950/30 border-t border-slate-900/60 text-center relative overflow-hidden">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(99,102,241,0.06),transparent_50%)]" />
+          <div className="container mx-auto max-w-4xl space-y-6 relative z-10">
+            <span className="text-xs font-extrabold tracking-widest text-[var(--pub-secondary)] uppercase block">
+              {ctaSec.subtitle || 'Partner With Us'}
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-100 tracking-tight leading-tight">
+              {ctaSec.title || 'Let\'s Build Something Exceptional'}
+            </h2>
+            <p className="text-sm text-slate-400 max-w-2xl mx-auto leading-relaxed font-medium">
+              {ctaSec.description}
+            </p>
+            {ctaSec.buttonText && ctaSec.buttonLink && (
+              <div className="pt-4">
+                <Link 
+                  href={ctaSec.buttonLink} 
+                  className="inline-flex items-center justify-center px-6 py-3 bg-[var(--pub-secondary)] hover:opacity-90 text-white rounded-lg text-sm font-bold shadow-lg shadow-[var(--pub-secondary)]/25 transition-all duration-350"
+                >
+                  {ctaSec.buttonText}
+                </Link>
+              </div>
+            )}
           </div>
         </section>
       )}

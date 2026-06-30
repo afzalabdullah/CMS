@@ -1,6 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Fragment } from 'react';
+import { Dialog, Transition } from '@headlessui/react';
+import { 
+  FolderOpen, 
+  X, 
+  Loader2, 
+  Upload, 
+  Image as ImageIcon,
+  FileText
+} from 'lucide-react';
+import { toast } from 'sonner';
 
 interface MediaFile {
   id: string;
@@ -17,7 +27,6 @@ interface MediaPickerProps {
 export default function MediaPicker({ onSelect, onClose }: MediaPickerProps) {
   const [files, setFiles] = useState<MediaFile[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   
   const [uploading, setUploading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -34,7 +43,7 @@ export default function MediaPicker({ onSelect, onClose }: MediaPickerProps) {
       const data = await res.json();
       setFiles(data);
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message || 'Failed to fetch media');
     } finally {
       setLoading(false);
     }
@@ -44,7 +53,6 @@ export default function MediaPicker({ onSelect, onClose }: MediaPickerProps) {
     e.preventDefault();
     if (!selectedFile) return;
     setUploading(true);
-    setError(null);
 
     const formData = new FormData();
     formData.append('file', selectedFile);
@@ -60,172 +68,141 @@ export default function MediaPicker({ onSelect, onClose }: MediaPickerProps) {
         throw new Error(errJson.error || 'Failed to upload file');
       }
 
+      toast.success('Uploaded to media library!');
       setSelectedFile(null);
+      
       const fileInput = document.getElementById('picker-file-input') as HTMLInputElement;
       if (fileInput) fileInput.value = '';
 
       fetchMedia();
     } catch (err: any) {
-      setError(err.message);
+      toast.error(err.message || 'Failed to upload file');
     } finally {
       setUploading(false);
     }
   };
 
   return (
-    <div className="cms-modal-overlay" onClick={onClose}>
-      <div className="cms-modal" onClick={(e) => e.stopPropagation()}>
-        {/* Header */}
-        <div className="cms-modal-header">
-          <h3 className="cms-modal-title">Media Library</h3>
-          <button onClick={onClose} className="cms-modal-close">✕</button>
-        </div>
+    <Transition.Root show={true} as={Fragment}>
+      <Dialog as="div" className="relative z-50" onClose={onClose}>
+        <Transition.Child
+          as={Fragment}
+          enter="ease-out duration-300"
+          enterFrom="opacity-0"
+          enterTo="opacity-100"
+          leave="ease-in duration-200"
+          leaveFrom="opacity-100"
+          leaveTo="opacity-0"
+        >
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm transition-opacity" />
+        </Transition.Child>
 
-        {/* Body */}
-        <div className="cms-modal-body">
-          {error && (
-            <div style={{
-              padding: '10px 14px',
-              background: '#fef2f2',
-              border: '1px solid #fecaca',
-              color: '#dc2626',
-              borderRadius: '8px',
-              fontSize: '0.82rem',
-              marginBottom: '16px',
-            }}>{error}</div>
-          )}
-
-          {/* Upload */}
-          <form onSubmit={handleUpload} style={{
-            display: 'flex',
-            gap: '10px',
-            alignItems: 'center',
-            background: '#f8fafc',
-            padding: '12px 14px',
-            borderRadius: '8px',
-            border: '1px solid #e2e8f0',
-            marginBottom: '20px',
-          }}>
-            <span style={{ fontSize: '0.82rem', color: '#334155', fontWeight: 600, whiteSpace: 'nowrap' }}>Upload:</span>
-            <input
-              id="picker-file-input"
-              type="file"
-              required
-              style={{
-                flex: 1,
-                padding: '6px 10px',
-                background: '#ffffff',
-                border: '1px solid #e2e8f0',
-                borderRadius: '6px',
-                color: '#0f172a',
-                fontSize: '0.82rem',
-              }}
-              onChange={(e) => e.target.files && setSelectedFile(e.target.files[0])}
-            />
-            <button
-              type="submit"
-              disabled={uploading || !selectedFile}
-              style={{
-                padding: '7px 14px',
-                background: uploading ? '#a5b4fc' : '#6366f1',
-                color: '#fff',
-                border: 'none',
-                borderRadius: '6px',
-                fontSize: '0.8rem',
-                fontWeight: 600,
-                cursor: uploading ? 'not-allowed' : 'pointer',
-                whiteSpace: 'nowrap',
-              }}
+        <div className="fixed inset-0 z-10 overflow-y-auto">
+          <div className="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+            <Transition.Child
+              as={Fragment}
+              enter="ease-out duration-300"
+              enterFrom="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              enterTo="opacity-100 translate-y-0 sm:scale-100"
+              leave="ease-in duration-200"
+              leaveFrom="opacity-100 translate-y-0 sm:scale-100"
+              leaveTo="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
             >
-              {uploading ? 'Uploading…' : 'Upload'}
-            </button>
-          </form>
+              <Dialog.Panel className="relative transform overflow-hidden rounded-xl bg-white text-left shadow-2xl transition-all sm:my-8 sm:w-full sm:max-w-2xl border border-slate-200 flex flex-col h-[80vh]">
+                
+                {/* Modal Header */}
+                <div className="bg-slate-50 px-6 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+                  <Dialog.Title className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                    <FolderOpen className="w-4 h-4 text-indigo-500" />
+                    <span>Media Library Browser</span>
+                  </Dialog.Title>
+                  <button 
+                    onClick={onClose} 
+                    className="p-1 rounded-md text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-all cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
 
-          {/* Grid */}
-          <div style={{ flex: 1, overflowY: 'auto', minHeight: '200px' }}>
-            {loading ? (
-              <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>Loading media…</p>
-            ) : files.length === 0 ? (
-              <p style={{ color: '#64748b', textAlign: 'center', padding: '40px 0' }}>No files found. Upload a file above.</p>
-            ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fill, minmax(110px, 1fr))',
-                gap: '12px',
-              }}>
-                {files.map((file) => {
-                  const isImage = file.filetype.startsWith('image/');
-                  return (
-                    <div
-                      key={file.id}
-                      style={{
-                        background: '#f8fafc',
-                        border: '1px solid #e2e8f0',
-                        borderRadius: '8px',
-                        padding: '10px',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        textAlign: 'center',
-                        aspectRatio: '1',
-                        justifyContent: 'center',
-                        transition: 'all 0.15s ease',
-                      }}
-                      onClick={() => { onSelect(file.filepath); onClose(); }}
-                      onMouseEnter={(e) => {
-                        (e.currentTarget as HTMLDivElement).style.borderColor = '#6366f1';
-                        (e.currentTarget as HTMLDivElement).style.background = '#eef2ff';
-                      }}
-                      onMouseLeave={(e) => {
-                        (e.currentTarget as HTMLDivElement).style.borderColor = '#e2e8f0';
-                        (e.currentTarget as HTMLDivElement).style.background = '#f8fafc';
-                      }}
+                {/* Modal Body */}
+                <div className="p-6 flex-1 overflow-y-auto flex flex-col min-h-0 space-y-4">
+                  {/* Quick Upload Panel */}
+                  <form onSubmit={handleUpload} className="flex gap-2 items-center bg-slate-50 border border-slate-200/60 p-3 rounded-lg shrink-0 text-xs">
+                    <span className="font-semibold text-slate-600 shrink-0">Quick Upload:</span>
+                    <input 
+                      id="picker-file-input"
+                      type="file"
+                      required
+                      className="flex-1 min-w-0 px-2 py-1 bg-white border border-slate-200 rounded text-slate-800"
+                      onChange={(e) => e.target.files && setSelectedFile(e.target.files[0])}
+                    />
+                    <button 
+                      type="submit" 
+                      disabled={uploading || !selectedFile}
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white rounded font-semibold transition-all cursor-pointer disabled:cursor-not-allowed shrink-0"
                     >
-                      <div style={{ height: '56px', display: 'flex', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', width: '100%' }}>
-                        {isImage ? (
-                          <img src={file.filepath} alt={file.filename} style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '4px' }} />
-                        ) : (
-                          <span style={{ fontSize: '1.8rem' }}>📄</span>
-                        )}
+                      {uploading ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Upload className="w-3.5 h-3.5" />
+                      )}
+                      <span>Upload</span>
+                    </button>
+                  </form>
+
+                  {/* Media Grid scroll area */}
+                  <div className="flex-1 overflow-y-auto min-h-0">
+                    {loading ? (
+                      <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
+                        <Loader2 className="w-6 h-6 animate-spin" />
+                        <span className="text-xs">Loading media assets...</span>
                       </div>
-                      <span style={{
-                        fontSize: '0.68rem',
-                        color: '#64748b',
-                        marginTop: '6px',
-                        width: '100%',
-                        overflow: 'hidden',
-                        textOverflow: 'ellipsis',
-                        whiteSpace: 'nowrap',
-                      }} title={file.filename}>{file.filename}</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
+                    ) : files.length === 0 ? (
+                      <p className="text-slate-400 text-xs text-center py-12">No assets uploaded yet.</p>
+                    ) : (
+                      <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3.5">
+                        {files.map((file) => {
+                          const isImage = file.filetype.startsWith('image/');
+                          return (
+                            <div 
+                              key={file.id} 
+                              onClick={() => { onSelect(file.filepath); onClose(); }}
+                              className="border border-slate-200 hover:border-indigo-400 hover:bg-indigo-50/10 rounded-lg p-2.5 aspect-square flex flex-col items-center justify-center text-center cursor-pointer transition-all duration-150"
+                            >
+                              <div className="h-12 w-full flex items-center justify-center overflow-hidden">
+                                {isImage ? (
+                                  <img src={file.filepath} alt={file.filename} className="max-h-full max-w-full object-contain rounded" />
+                                ) : (
+                                  <FileText className="w-8 h-8 text-slate-400" />
+                                )}
+                              </div>
+                              <span className="text-[9px] font-medium text-slate-500 w-full truncate mt-2" title={file.filename}>
+                                {file.filename}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Modal Footer Actions */}
+                <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end shrink-0">
+                  <button 
+                    type="button" 
+                    onClick={onClose} 
+                    className="px-4 py-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-lg text-sm font-medium transition-all cursor-pointer"
+                  >
+                    Close Browser
+                  </button>
+                </div>
+
+              </Dialog.Panel>
+            </Transition.Child>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="cms-modal-footer">
-          <button
-            type="button"
-            onClick={onClose}
-            style={{
-              padding: '8px 16px',
-              background: '#ffffff',
-              color: '#334155',
-              border: '1px solid #e2e8f0',
-              borderRadius: '8px',
-              fontSize: '0.82rem',
-              fontWeight: 500,
-              cursor: 'pointer',
-            }}
-          >
-            Close
-          </button>
-        </div>
-      </div>
-    </div>
+      </Dialog>
+    </Transition.Root>
   );
 }
