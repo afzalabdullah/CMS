@@ -1,0 +1,313 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  ADMIN_CONTENT
+  HR
+  SALES
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum JobType {
+  FULL_TIME
+  PART_TIME
+  CONTRACT
+  REMOTE
+}
+
+enum JobStatus {
+  OPEN
+  CLOSED
+}
+
+enum ApplicationStatus {
+  NEW
+  SHORTLISTED
+  INTERVIEW
+  REJECTED
+  HIRED
+}
+
+enum InquiryType {
+  GENERAL
+  SALES
+  SUPPORT
+  CAREER
+  PARTNERSHIP
+}
+
+enum InquiryStatus {
+  NEW
+  IN_PROGRESS
+  RESPONDED
+  CLOSED
+}
+
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(ADMIN_CONTENT)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Page {
+  id             String     @id @default(uuid())
+  title          String
+  slug           String     @unique
+  bannerImage    String?
+  content        String     // Rich text or JSON string
+  type           String     @default("CUSTOM") // SYSTEM or CUSTOM
+  status         PageStatus @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+}
+
+model Menu {
+  id            String   @id @default(uuid())
+  label         String
+  parentId      String?
+  parent        Menu?    @relation("MenuToMenu", fields: [parentId], references: [id], onDelete: Cascade)
+  childMenus    Menu[]   @relation("MenuToMenu")
+  order         Int      @default(0)
+  url           String   // Internal slug or external URL
+  openInNewTab  Boolean  @default(false)
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model HomepageSection {
+  id          String   @id @default(uuid())
+  sectionKey  String   @unique // e.g. HERO, ABOUT, SERVICES, etc.
+  title       String?
+  subtitle    String?
+  description String?
+  image       String?
+  buttonText  String?
+  buttonLink  String?
+  order       Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Service {
+  id               String            @id @default(uuid())
+  title            String
+  slug             String            @unique
+  shortDescription String
+  fullDescription  String            // Rich text
+  icon             String?           // Lucide icon name or image path
+  bannerImage      String?
+  galleryImages    String[]          // List of media paths
+  features         String[]
+  benefits         String[]
+  process          String[]
+  status           PageStatus        @default(DRAFT)
+  seoTitle         String?
+  seoDescription   String?
+  seoKeywords      String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  industries       IndustryService[]
+}
+
+model Industry {
+  id             String            @id @default(uuid())
+  name           String
+  slug           String            @unique
+  overview       String            // Rich text
+  challenges     String            // Rich text
+  solutions      String            // Rich text
+  bannerImage    String?
+  status         PageStatus        @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  services       IndustryService[]
+}
+
+// Join table for many-to-many relationship between Industry and Service
+model IndustryService {
+  industryId String
+  serviceId  String
+  industry   Industry @relation(fields: [industryId], references: [id], onDelete: Cascade)
+  service    Service  @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@id([industryId, serviceId])
+}
+
+model Product {
+  id               String     @id @default(uuid())
+  name             String
+  category         String
+  slug             String     @unique
+  shortDescription String
+  fullDescription  String     // Rich text
+  images           String[]
+  specifications   Json?      // Key-value pairs
+  brochureUrl      String?
+  status           PageStatus @default(DRAFT)
+  seoTitle         String?
+  seoDescription   String?
+  seoKeywords      String?
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime   @updatedAt
+}
+
+model BlogCategory {
+  id        String   @id @default(uuid())
+  name      String
+  slug      String   @unique
+  blogs     Blog[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Blog {
+  id             String       @id @default(uuid())
+  title          String
+  slug           String       @unique
+  categoryId     String
+  category       BlogCategory @relation(fields: [categoryId], references: [id])
+  featuredImage  String?
+  shortDescription String
+  fullContent    String       // Rich text
+  author         String
+  publishDate    DateTime     @default(now())
+  status         PageStatus   @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?
+  seoKeywords    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model JobOpening {
+  id             String           @id @default(uuid())
+  title          String
+  department     String
+  location       String
+  jobType        JobType          @default(FULL_TIME)
+  experience     String
+  salaryRange    String?
+  description    String           // Rich text
+  requirements   String[]
+  status         JobStatus        @default(OPEN)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  applications   JobApplication[]
+}
+
+model JobApplication {
+  id           String            @id @default(uuid())
+  jobOpeningId String
+  jobOpening   JobOpening        @relation(fields: [jobOpeningId], references: [id], onDelete: Cascade)
+  name         String
+  email         String
+  phone         String
+  cvUrl         String
+  coverLetter  String?
+  status       ApplicationStatus @default(NEW)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+}
+
+model ContactInquiry {
+  id          String        @id @default(uuid())
+  name        String
+  email       String
+  phone       String
+  company     String?
+  subject     String
+  message     String
+  inquiryType InquiryType   @default(GENERAL)
+  status      InquiryStatus @default(NEW)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model MediaFile {
+  id        String   @id @default(uuid())
+  filename  String
+  filepath  String   @unique
+  filetype  String
+  filesize  Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WebsiteSettings {
+  id                    String   @id @default(uuid())
+  companyName           String   @default("CMS Corporate")
+  logoUrl               String?
+  faviconUrl            String?
+  email                 String?
+  phone                 String?
+  whatsapp              String?
+  address               String?
+  socialLinks           Json?    // { facebook, twitter, linkedin, etc. }
+  footerText            String?
+  googleMapIframe       String?
+  seoDefaultTitle       String?
+  seoDefaultDescription String?
+  themePrimaryColor     String?
+  themeSecondaryColor   String?
+  themeBackgroundColor   String?
+  themeSurfaceColor     String?
+  themeTextColor         String?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Testimonial {
+  id                String   @id @default(uuid())
+  clientName        String
+  clientDesignation String?
+  companyName       String?
+  feedback          String
+  image             String?
+  order             Int      @default(0)
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Partner {
+  id        String   @id @default(uuid())
+  name      String
+  logoUrl   String
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model StatsCounter {
+  id        String   @id @default(uuid())
+  label     String
+  value     String
+  icon      String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
